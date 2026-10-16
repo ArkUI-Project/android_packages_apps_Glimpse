@@ -2,6 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 The ArkUI Project
      SPDX-License-Identifier: Apache-2.0 -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/albumSearch" android:title="@string/albums_search" android:icon="@drawable/ic_album_search" app:showAsAction="always" />
     <item android:id="@+id/albumSort" android:title="@string/albums_sort" android:icon="@drawable/ic_album_sort" app:showAsAction="always" />
     <item android:id="@+id/albumCreate" android:title="@string/albums_create" android:icon="@drawable/ic_album_add" app:showAsAction="never" />
     <item android:id="@+id/albumSettings" android:title="@string/albums_settings" android:icon="@drawable/ic_settings" app:showAsAction="never" />

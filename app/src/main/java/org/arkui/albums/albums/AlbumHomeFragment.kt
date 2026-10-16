@@ -58,7 +58,6 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.search.SearchView
-import com.google.android.material.search.SearchBar
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.navigation.NavigationBarView
 import com.google.android.material.snackbar.Snackbar
@@ -87,7 +86,6 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
     private lateinit var navigation: BottomNavigationView
     private lateinit var navigationHost: AlbumBlurHost
     private lateinit var search: EditText
-    private lateinit var searchBar: SearchBar
     private lateinit var searchView: SearchView
     private lateinit var searchGrid: RecyclerView
     private lateinit var backCallback: OnBackPressedCallback
@@ -114,6 +112,7 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
     private var reenterTransitions = emptyList<Transition>()
     private val isCollectionPage get() = arguments?.containsKey(AlbumCollectionActivity.EXTRA_COLLECTION) == true
     private val hasCollectionCover get() = arguments?.getString(AlbumCollectionActivity.EXTRA_COVER) != null
+    private val isSearchOpen get() = searchView.currentTransitionState != SearchView.TransitionState.HIDDEN
 
     private val settingsRequest = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (it.resultCode == Activity.RESULT_OK &&
@@ -191,8 +190,6 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
         navigationHost = view.findViewById(R.id.albumNavigationHost)
         ViewCompat.setOnApplyWindowInsetsListener(navigation) { _, insets -> insets }
         searchView = view.findViewById(R.id.albumSearchOverlay)
-        searchBar = view.findViewById(R.id.albumSearchBar)
-        searchView.setupWithSearchBar(searchBar)
         searchGrid = view.findViewById(R.id.albumSearchResults)
         search = searchView.editText
         search.imeOptions = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI
@@ -234,10 +231,8 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
         ViewCompat.requestApplyInsets(view)
 
         search.setText(library.search)
-        searchBar.setText(library.search)
         search.doAfterTextChanged {
             library.search = it?.toString().orEmpty()
-            searchBar.setText(library.search)
             searchJob?.cancel()
             searchJob = viewLifecycleOwner.lifecycleScope.launch { delay(180); render() }
         }
@@ -276,6 +271,7 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
         toolbar.setNavigationOnClickListener { goBack() }
         toolbar.setOnMenuItemClickListener { menu ->
             when (menu.itemId) {
+                R.id.albumSearch -> searchView.show()
                 R.id.albumSettings -> settingsMenu()
                 R.id.albumSort -> sortMenu()
                 R.id.albumCreate -> createAlbum()
@@ -373,7 +369,7 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
         val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime())
         root.findViewById<View>(R.id.albumHeader).setPadding(bars.left, bars.top, bars.right, 0)
         navigation.setPadding(bars.left, 0, bars.right, bars.bottom)
-        val showNavigation = !isCollectionPage && keyboard.bottom == 0 && !selecting && !searchView.isShowing
+        val showNavigation = !isCollectionPage && keyboard.bottom == 0 && !selecting && !isSearchOpen
         val navigationInset = if (showNavigation)
             maxOf(navigationHost.contentBottomInset, root.dp(80) + bars.bottom) else bars.bottom
         grid.setPadding(bars.left, 0, bars.right,
@@ -492,9 +488,9 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
         val collection = library.collection
         val folders = collection == HIDDEN || (collection == null && library.tab == 1)
         val hub = collection == null && library.tab == 2
-        val searching = searchView.isShowing
+        val searching = isSearchOpen
         selecting = selecting || library.selection.isNotEmpty()
-        backCallback.isEnabled = selecting || collection != null || library.search.isNotEmpty()
+        backCallback.isEnabled = searching || selecting || collection != null || library.search.isNotEmpty()
         navigationHost.isVisible = !isCollectionPage && !selecting && !searching &&
             ViewCompat.getRootWindowInsets(root)?.isVisible(WindowInsetsCompat.Type.ime()) != true
         updateContentInsets()
@@ -657,7 +653,7 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
         val count = library.selection.size
         val selected = count > 0
         val trash = library.collection == AlbumLibrary.TRASH
-        searchBar.isVisible = !selecting
+        toolbar.menu.findItem(R.id.albumSearch).isVisible = !selecting
         toolbar.menu.findItem(R.id.albumSettings).isVisible = !selecting
         toolbar.menu.findItem(R.id.albumSort).isVisible = !selecting && !(library.tab == 2 && library.collection == null)
         toolbar.menu.findItem(R.id.albumCreate).isVisible = !selecting && library.tab == 1 && library.collection != HIDDEN
@@ -793,14 +789,7 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
     private fun finishReenter() {
         if (!reenterPending) return
         reenterPending = false
-        val owner = activity ?: return
-        val root = view
-        if (root != null && root.isAttachedToWindow) {
-            root.doOnPreDraw { owner.supportStartPostponedEnterTransition() }
-            root.invalidate()
-        } else {
-            owner.supportStartPostponedEnterTransition()
-        }
+        activity?.supportStartPostponedEnterTransition()
     }
 
     private fun clearReenterListener() {
@@ -853,7 +842,7 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
 
     private fun goBack() {
         when {
-            searchView.isShowing -> searchView.hide()
+            isSearchOpen -> searchView.hide()
             selecting -> clearSelection()
             library.search.isNotEmpty() -> search.setText("")
             isCollectionPage -> requireActivity().finishAfterTransition()

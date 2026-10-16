@@ -34,6 +34,7 @@ import kotlinx.coroutines.launch
 import org.arkui.albums.R
 import org.arkui.albums.albums.AlbumTransitions
 import org.arkui.albums.albums.AlbumPhotoViewport
+import org.arkui.albums.ext.isSameMediaItem
 import org.arkui.albums.models.Media
 import org.arkui.albums.models.MediaType
 import org.arkui.albums.models.MotionPhoto
@@ -47,6 +48,7 @@ class MediaViewerAdapter(
     private val onImageReady: (View?, Uri) -> Unit = { _, _ -> },
 ) : ListAdapter<Media, MediaViewerAdapter.MediaViewHolder>(UniqueItemDiffCallback()) {
     private var recyclerView: RecyclerView? = null
+    private val sharedUri = sharedMediaUri?.let(Uri::parse)
 
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
         super.onAttachedToRecyclerView(recyclerView)
@@ -227,7 +229,7 @@ class MediaViewerAdapter(
             Glide.with(imageView).load(media.uri).dontTransform().listener(object : RequestListener<Drawable> {
                 private fun ready() {
                     imageView.post {
-                        if (media.uri.toString() == sharedMediaUri &&
+                        if (media.uri.isSameMediaItem(sharedUri) &&
                             this@MediaViewHolder.media?.uri == media.uri) {
                             onImageReady(imageView, media.uri)
                         }
@@ -235,7 +237,7 @@ class MediaViewerAdapter(
                 }
                 override fun onLoadFailed(e: GlideException?, model: Any?, target: Target<Drawable>,
                     isFirstResource: Boolean): Boolean {
-                    if (media.uri.toString() == sharedMediaUri) {
+                    if (media.uri.isSameMediaItem(sharedUri)) {
                         onImageReady(null, media.uri)
                     }
                     return false

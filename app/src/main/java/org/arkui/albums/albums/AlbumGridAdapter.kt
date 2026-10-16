@@ -39,6 +39,7 @@ import com.google.android.material.color.MaterialColors
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
 import org.arkui.albums.R
+import org.arkui.albums.ext.isSameMediaItem
 import java.text.DateFormat
 import java.util.Date
 
@@ -62,21 +63,21 @@ internal class AlbumGridAdapter(
     override fun areContentsTheSame(oldItem: AlbumRow, newItem: AlbumRow) = oldItem == newItem
 }) {
     fun photoPosition(uri: Uri) = currentList.indexOfFirst {
-        it is AlbumRow.Photo && it.media.uri == uri
+        it is AlbumRow.Photo && it.media.uri.isSameMediaItem(uri)
     }
 
     fun photoView(uri: Uri, grid: RecyclerView): ImageView? {
         val position = photoPosition(uri)
         if (position < 0) return null
         val holder = grid.findViewHolderForAdapterPosition(position) as? PhotoHolder ?: return null
-        return holder.image.takeIf { holder.mediaUri == uri && holder.imageReady }
+        return holder.image.takeIf { holder.mediaUri?.isSameMediaItem(uri) == true && holder.imageReady }
     }
 
     fun prepareReturnPhoto(uri: Uri, grid: RecyclerView, preview: Drawable?): ImageView? {
         val position = photoPosition(uri)
         if (position < 0) return null
         val holder = grid.findViewHolderForAdapterPosition(position) as? PhotoHolder ?: return null
-        if (holder.mediaUri != uri) return null
+        if (holder.mediaUri?.isSameMediaItem(uri) != true) return null
         if (preview != null) {
             Glide.with(holder.image).clear(holder.image)
             holder.image.setImageDrawable(preview)

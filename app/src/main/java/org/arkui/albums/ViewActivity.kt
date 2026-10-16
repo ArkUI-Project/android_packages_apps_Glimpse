@@ -58,6 +58,7 @@ import org.arkui.albums.ext.buildUseAsIntent
 import org.arkui.albums.ext.createDeleteRequest
 import org.arkui.albums.ext.createFavoriteRequest
 import org.arkui.albums.ext.createTrashRequest
+import org.arkui.albums.ext.isSameMediaItem
 import org.arkui.albums.ext.setBarsVisibility
 import org.arkui.albums.models.Album
 import org.arkui.albums.models.AlbumType
@@ -129,7 +130,7 @@ class ViewActivity : AppCompatActivity(R.layout.activity_view) {
             },
             sharedMediaUri = sharedMediaUri,
             onImageReady = { _, uri ->
-                if (uri.toString() == sharedMediaUri) {
+                if (uri.isSameMediaItem(sharedMediaUri?.let(Uri::parse))) {
                     initialImageReady = true
                     releaseLaunchPreview()
                 }

@@ -38,6 +38,7 @@ import org.arkui.albums.ext.edgeTapNavigationEnabled
 import org.arkui.albums.ext.getVideoPlaybackPosition
 import org.arkui.albums.ext.hideNativeSeekButtons
 import org.arkui.albums.ext.isPlayingFlow
+import org.arkui.albums.ext.isSameMediaItem
 import org.arkui.albums.ext.rememberVideoPlaybackPositionEnabled
 import org.arkui.albums.ext.removeVideoPlaybackPosition
 import org.arkui.albums.ext.setVideoPlaybackPosition
@@ -249,7 +250,7 @@ class LocalPlayerViewModel(
             val newMediaPosition = when (mediaPosition) {
                 null -> initialMedia?.let {
                     data.indexOfFirst { media ->
-                        media.uri == it.uri
+                        media.uri.isSameMediaItem(it.uri)
                     }.takeIf { idx -> idx != -1 }
                 } ?: 0
 

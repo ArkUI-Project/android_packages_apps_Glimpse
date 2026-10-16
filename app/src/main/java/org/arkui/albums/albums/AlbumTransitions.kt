@@ -17,6 +17,7 @@ import android.transition.Transition
 import android.transition.TransitionInflater
 import android.view.View
 import android.widget.ImageView
+import org.arkui.albums.ext.isSameMediaItem
 
 object AlbumTransitions {
     const val EXTRA_SHARED_MEDIA = "org.arkui.albums.shared_media"
@@ -51,6 +52,7 @@ object AlbumTransitions {
             sharedElementReenterTransition = photoTransform(activity, RETURN_DURATION)
             allowEnterTransitionOverlap = true
             allowReturnTransitionOverlap = true
+            transitionBackgroundFadeDuration = RETURN_DURATION
         }
         return ActivityOptions.makeSceneTransitionAnimation(activity, view, view.transitionName).toBundle()
     }
@@ -68,7 +70,7 @@ object AlbumTransitions {
     fun takeReturnPreview(uri: Uri): Drawable? {
         val preview = returningPreview
         returningPreview = null
-        return preview?.second?.takeIf { preview.first == uri }
+        return preview?.second?.takeIf { preview.first.isSameMediaItem(uri) }
     }
 
     fun configureSharedElements(activity: Activity) {
@@ -79,6 +81,7 @@ object AlbumTransitions {
             sharedElementReturnTransition = photoTransform(activity, RETURN_DURATION)
             allowEnterTransitionOverlap = true
             allowReturnTransitionOverlap = true
+            transitionBackgroundFadeDuration = RETURN_DURATION
         }
     }
 

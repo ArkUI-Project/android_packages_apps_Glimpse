@@ -78,17 +78,6 @@
                     android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
             </LinearLayout>
         </LinearLayout>
-        <com.google.android.material.search.SearchBar
-            android:id="@+id/albumSearchBar"
-            style="@style/Widget.Material3Expressive.SearchBar.CenteredText.AppBarWithSearch"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="12dp"
-            android:hint="@string/albums_search"
-            app:defaultMarginsEnabled="false"
-            app:defaultScrollFlagsEnabled="false" />
         <TextView
             android:id="@+id/albumAccessBanner"
             android:layout_width="match_parent"
