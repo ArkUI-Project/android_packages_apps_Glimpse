@@ -2,6 +2,7 @@
 <!--
      SPDX-FileCopyrightText: The LineageOS Project
      SPDX-License-Identifier: Apache-2.0
+     Modified for ArkUI: renamed package and application identity.
 -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -11,7 +12,7 @@
 
     <fragment
         android:id="@+id/albumFragment"
-        android:name="org.lineageos.glimpse.fragments.AlbumFragment"
+        android:name="org.arkui.albums.fragments.AlbumFragment"
         tools:layout="@layout/fragment_album" />
 
 </navigation>

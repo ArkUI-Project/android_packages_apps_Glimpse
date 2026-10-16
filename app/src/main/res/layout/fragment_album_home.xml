@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The ArkUI Project
+     SPDX-FileCopyrightText: 2023-2026 IacobIacob01
+     SPDX-License-Identifier: Apache-2.0
+     Modified for ArkUI: renamed package and application identity.
+     ReFra browsing composition, adapted to ArkUI's docked navigation. -->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/albumHome"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:transitionGroup="false"
+    android:background="?attr/colorSurface">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/albumHeader"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface"
+        app:elevation="0dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/albumToolbar"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            app:title="@string/albums_photos"
+            app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
+            app:subtitleTextAppearance="@style/TextAppearance.Material3.BodySmall"
+            app:subtitleTextColor="?attr/colorOnSurfaceVariant"
+            app:menu="@menu/album_toolbar" />
+        <LinearLayout
+            android:id="@+id/albumCoverHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="24dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="24dp"
+            android:transitionGroup="false"
+            android:visibility="gone">
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:transitionGroup="false"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+                <ImageView
+                    android:id="@+id/albumCoverImage"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:importantForAccessibility="no" />
+            </com.google.android.material.card.MaterialCardView>
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="20dp"
+                android:orientation="vertical">
+                <TextView
+                    android:id="@+id/albumCoverTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall" />
+                <TextView
+                    android:id="@+id/albumCoverSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
+            </LinearLayout>
+        </LinearLayout>
+        <com.google.android.material.search.SearchBar
+            android:id="@+id/albumSearchBar"
+            style="@style/Widget.Material3Expressive.SearchBar.CenteredText.AppBarWithSearch"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="12dp"
+            android:hint="@string/albums_search"
+            app:defaultMarginsEnabled="false"
+            app:defaultScrollFlagsEnabled="false" />
+        <TextView
+            android:id="@+id/albumAccessBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="24dp"
+            android:paddingVertical="12dp"
+            android:background="?attr/colorSecondaryContainer"
+            android:textColor="?attr/colorOnSecondaryContainer"
+            android:text="@string/albums_partial_access"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone" />
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/albumGrid"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:paddingBottom="96dp"
+        android:scrollbars="vertical"
+        app:layout_constraintTop_toBottomOf="@id/albumHeader"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <LinearLayout
+        android:id="@+id/albumEmpty"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="32dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/albumHeader"
+        app:layout_constraintBottom_toTopOf="@id/albumNavigationHost"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+        <ImageView
+            android:id="@+id/albumEmptyIllustration"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_albums"
+            app:tint="?attr/colorPrimary" />
+        <TextView
+            android:id="@+id/albumEmptyTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center"
+            android:text="@string/albums_empty_title"
+            android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall" />
+        <TextView
+            android:id="@+id/albumEmptyMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="@string/albums_empty_message"
+            android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/albumEmptyAction"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/albums_grant_access" />
+    </LinearLayout>
+
+    <org.arkui.albums.albums.AlbumBlurHost
+        android:id="@+id/albumNavigationHost"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/albumNavigation"
+            style="@style/Widget.Material3Expressive.BottomNavigationView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/colorSurfaceContainer"
+            android:elevation="0dp"
+            app:labelVisibilityMode="labeled"
+            app:itemIconSize="24dp"
+            app:menu="@menu/album_navigation" />
+    </org.arkui.albums.albums.AlbumBlurHost>
+
+    <com.google.android.material.loadingindicator.LoadingIndicator
+        android:id="@+id/albumProgress"
+        style="@style/Widget.Material3.LoadingIndicator.Contained"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:contentDescription="@string/albums_processing"
+        android:visibility="gone"
+        app:containerColor="?attr/colorPrimaryContainer"
+        app:indicatorColor="?attr/colorOnPrimaryContainer"
+        app:layout_constraintTop_toBottomOf="@id/albumHeader"
+        app:layout_constraintBottom_toTopOf="@id/albumNavigationHost"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <com.google.android.material.search.SearchView
+        android:id="@+id/albumSearchOverlay"
+        style="@style/Widget.Material3Expressive.SearchView.AppBarWithSearch"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:hint="@string/albums_search"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+            <ScrollView
+                android:id="@+id/albumSearchLanding"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:fillViewport="true">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="24dp"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="@string/albums_search_title"
+                        android:textAppearance="@style/TextAppearance.Material3.HeadlineLarge" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/albums_search_hint"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
+                    <LinearLayout
+                        android:id="@+id/albumRecentSection"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="32dp"
+                        android:orientation="vertical">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:gravity="center_vertical">
+                            <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                                android:layout_weight="1" android:text="@string/albums_recent_searches"
+                                android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/albumClearRecent"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="wrap_content" android:layout_height="48dp"
+                                android:text="@string/albums_clear_recent" />
+                        </LinearLayout>
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/albumRecentQueries"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:chipSpacingHorizontal="8dp"
+                            app:chipSpacingVertical="8dp" />
+                    </LinearLayout>
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="32dp"
+                        app:cardCornerRadius="28dp" app:cardElevation="0dp" app:strokeWidth="0dp"
+                        app:cardBackgroundColor="?attr/colorSecondaryContainer">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:orientation="vertical" android:padding="24dp">
+                            <ImageView android:id="@+id/albumSearchIllustration"
+                                android:layout_width="64dp" android:layout_height="64dp"
+                                android:padding="16dp" android:src="@drawable/ic_album_search"
+                                android:importantForAccessibility="no" app:tint="?attr/colorOnSecondaryContainer" />
+                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                                android:layout_marginTop="20dp" android:text="@string/albums_search_example"
+                                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                                android:textColor="?attr/colorOnSecondaryContainer" />
+                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp" android:text="@string/albums_search_example_hint"
+                                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                                android:textColor="?attr/colorOnSecondaryContainer" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+            </ScrollView>
+            <TextView
+                android:id="@+id/albumSearchSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="24dp"
+                android:paddingVertical="16dp"
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:visibility="gone" />
+            <TextView
+                android:id="@+id/albumSearchEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="32dp"
+                android:gravity="center"
+                android:text="@string/albums_no_results_message"
+                android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+                android:visibility="gone" />
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/albumSearchResults"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:paddingBottom="24dp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </com.google.android.material.search.SearchView>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The ArkUI Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="albums_search_title">Find a memory</string>
+    <string name="albums_search_hint">Search your photos and albums by name or date.</string>
+    <string name="albums_recent_searches">Recent searches</string>
+    <string name="albums_clear_recent">Clear</string>
+    <string name="albums_search_example">Start with a name or a date</string>
+    <string name="albums_search_example_hint">Try an album name, a filename, or a date such as 2026-10.</string>
+    <string name="albums_search_results">%1$d photos and videos · %2$d albums</string>
+    <string name="albums_manage">Manage</string>
+</resources>

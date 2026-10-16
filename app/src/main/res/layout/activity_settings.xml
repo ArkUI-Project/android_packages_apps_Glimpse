@@ -9,22 +9,32 @@
     android:id="@+id/coordinatorLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/album_settings_background"
     tools:context=".SettingsActivity">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
         android:fitsSystemWindows="true"
+        app:elevation="0dp"
         app:liftOnScrollTargetViewId="@+id/settings">
 
         <com.google.android.material.appbar.CollapsingToolbarLayout
+            android:id="@+id/settingsCollapsingToolbar"
             style="?attr/collapsingToolbarLayoutLargeStyle"
             android:layout_width="match_parent"
             android:layout_height="179dp"
-            app:expandedTitleMarginBottom="31dp"
+            app:expandedTitleMarginBottom="32dp"
             app:expandedTitleMarginStart="24dp"
-            app:expandedTitleTextAppearance="?attr/textAppearanceDisplaySmall"
+            app:expandedTitleMarginEnd="24dp"
+            app:expandedTitleTextAppearance="@style/TextAppearance.Albums.SettingsExpanded"
+            app:collapsedTitleTextAppearance="@style/TextAppearance.Albums.SettingsCollapsed"
+            app:contentScrim="@color/album_settings_background"
+            app:statusBarScrim="@null"
+            app:maxLines="2"
+            app:extraMultilineHeightEnabled="true"
             app:layout_scrollFlags="scroll|exitUntilCollapsed|snap"
             app:titleCollapseMode="fade"
             app:toolbarId="@id/toolbar">
@@ -33,6 +43,8 @@
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?actionBarSize"
+                android:layout_marginStart="8dp"
+                android:background="@android:color/transparent"
                 android:elevation="0dp"
                 app:layout_collapseMode="pin" />
 

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The ArkUI Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="20dp">
+    <TextView android:id="@android:id/title" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:visibility="gone" />
+    <TextView android:id="@android:id/summary" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textIsSelectable="true"
+        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+        android:textColor="?attr/colorOnSurface" />
+</LinearLayout>

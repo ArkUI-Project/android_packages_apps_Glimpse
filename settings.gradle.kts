@@ -1,6 +1,7 @@
 /*
  * SPDX-FileCopyrightText: The LineageOS Project
  * SPDX-License-Identifier: Apache-2.0
+ * Modified for ArkUI: renamed package and application identity.
  */
 
 pluginManagement {
@@ -26,5 +27,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Glimpse"
+rootProject.name = "Albums"
 include(":app")

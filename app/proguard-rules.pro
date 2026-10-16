@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: The LineageOS Project
-# SPDX-FileCopyrightText: 2026 The ArkUI Project
 # SPDX-License-Identifier: Apache-2.0
+# Modified for ArkUI: renamed package and application identity.
 
 # Add project specific ProGuard rules here.
 # You can control the set of applied configuration files using the
@@ -24,13 +24,23 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
-# The separately installed device tests exercise these APIs in the real gallery process.
-# Preserve their ABI while keeping the UI and third-party libraries fully optimized.
--keep class org.lineageos.glimpse.home.GalleryFolders { public *; }
--keep class org.lineageos.glimpse.home.GalleryFolder { public *; }
--keep class org.lineageos.glimpse.home.GalleryFolderResult { public *; }
--keep class org.lineageos.glimpse.home.GalleryFolderError { public *; }
--keep class org.lineageos.glimpse.home.GalleryPhoto { public *; }
--keep class org.lineageos.glimpse.home.GalleryLibrary { public *; }
--keep class org.lineageos.glimpse.home.GalleryQuery { public *; }
--keep class org.lineageos.glimpse.home.GalleryStore { public *; }
+# ArkUI: Navigation and SavedStateViewModelFactory construct these classes reflectively.
+-keep class org.arkui.albums.albums.AlbumHomeFragment {
+    public <init>();
+}
+-keepclassmembers class org.arkui.albums.albums.AlbumLibrary {
+    public <init>(android.app.Application, androidx.lifecycle.SavedStateHandle);
+}
+-keepclassmembers class org.arkui.albums.albums.AlbumEditorModel {
+    public <init>(android.app.Application);
+}
+
+-keep class org.arkui.albums.albums.PlatformBlurPanel {
+    public <init>(org.arkui.albums.albums.AlbumBlurHost);
+}
+-keep class org.arkui.albums.albums.AlbumSettings$* extends androidx.fragment.app.Fragment {
+    public <init>();
+}
+-keep class org.arkui.albums.albums.AlbumSliderPreference {
+    public <init>(android.content.Context, android.util.AttributeSet);
+}

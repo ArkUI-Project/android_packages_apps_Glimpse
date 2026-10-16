@@ -2,6 +2,7 @@
 <!--
      SPDX-FileCopyrightText: The LineageOS Project
      SPDX-License-Identifier: Apache-2.0
+     Modified for ArkUI: renamed package and application identity.
 -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -34,28 +35,28 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <org.lineageos.glimpse.ui.views.ListItem
+                <org.arkui.albums.ui.views.ListItem
                     android:id="@+id/photosAlbumListItem"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:headlineText="@string/album_photos"
                     app:leadingIconImage="@drawable/ic_photo_size_select_actual" />
 
-                <org.lineageos.glimpse.ui.views.ListItem
+                <org.arkui.albums.ui.views.ListItem
                     android:id="@+id/videosAlbumListItem"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:headlineText="@string/album_videos"
                     app:leadingIconImage="@drawable/ic_play_circle_outline" />
 
-                <org.lineageos.glimpse.ui.views.ListItem
+                <org.arkui.albums.ui.views.ListItem
                     android:id="@+id/favoritesAlbumListItem"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:headlineText="@string/album_favorites"
                     app:leadingIconImage="@drawable/ic_star_border" />
 
-                <org.lineageos.glimpse.ui.views.ListItem
+                <org.arkui.albums.ui.views.ListItem
                     android:id="@+id/trashAlbumListItem"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

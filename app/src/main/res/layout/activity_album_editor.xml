@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The ArkUI Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/editorRoot" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:orientation="vertical"
+    android:background="?attr/colorSurface">
+    <include layout="@layout/album_editor_header" />
+    <FrameLayout android:id="@+id/editorPreviewContainer" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:layout_margin="12dp">
+        <com.google.android.material.loadingindicator.LoadingIndicator
+            android:id="@+id/editorLoading" style="@style/Widget.Material3.LoadingIndicator.Contained"
+            android:layout_width="56dp" android:layout_height="56dp"
+            android:layout_gravity="center" android:contentDescription="@string/albums_processing" />
+    </FrameLayout>
+    <ScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:fillViewport="true" android:scrollbars="none">
+        <include layout="@layout/album_editor_controls" />
+    </ScrollView>
+</LinearLayout>

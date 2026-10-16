@@ -1,0 +1,54 @@
+Albums for ArkUI
+Copyright 2026 The ArkUI Project
+
+Based on Glimpse
+Copyright The LineageOS Project
+https://github.com/LineageOS/android_packages_apps_Glimpse
+Licensed under the Apache License, Version 2.0.
+
+The browsing composition (search, date-grouped media and rounded album covers)
+is adapted from ReFra. ArkUI uses a docked bottom navigation bar.
+Original source copyright notice: Copyright 2023-2026 IacobIacob01
+Project author: IacobIonut01 and contributors
+https://github.com/IacobIonut01/ReFra
+Reference revision: 43facd9f5c9a44b21d07c116c23618f3e896097c
+Licensed under the Apache License, Version 2.0.
+
+ArkUI modifications (2026): reimplemented the composition with Android Views;
+added MediaStore-backed library, search, selection, album management,
+permission handling, grouped search results and Chinese localization.
+Page navigation uses the system Activity animations. Photos and album covers
+use the platform shared-element transitions. Albums is an independent
+adaptation and is not an official ReFra release.
+
+Material icon paths
+Copyright The Android Open Source Project
+Licensed under the Apache License, Version 2.0.
+
+Material Expressive shape templates and polygon repetition
+Copyright (C) 2024 The Android Open Source Project
+https://github.com/material-components/material-components-android
+Source: lib/java/com/google/android/material/shape/MaterialShapes.java
+Reference version: 1.14.0-alpha10 (4b26950d6cb1de90b512d641c5357c498755dc03)
+Licensed under the Apache License, Version 2.0.
+ArkUI modifications: a Kotlin subset using the public AndroidX Graphics Shapes
+API, containing only the five shapes used by Albums.
+
+Settings page grouping follows the Android SettingsLib Expressive layouts
+and corner dimensions in frameworks/base/packages/SettingsLib/SettingsTheme.
+Copyright (C) 2024-2025 The Android Open Source Project
+Licensed under the Apache License, Version 2.0.
+ArkUI implementation: native preference pages with the system semantic palette,
+grouped card backgrounds, title typography and Material sliders, and
+application-specific display, browsing, playback and permission settings.
+
+Progressive blur uses ArkUI's SurfaceControl.setProgressiveBlurRegion API,
+also used by ArkAssistant. Copyright 2026 The ArkUI Project.
+The bottom navigation is composited in a separate application window over
+the media. Photos fit within fixed control bounds, with a full-window zoom canvas.
+Hidden albums use ArkUI's system privacy-password confirmation screen.
+The application package and build identity are org.arkui.albums and Albums.
+
+The Apache License, Version 2.0 is provided in LICENSES/Apache-2.0.txt and
+in the application's Open source licenses screen. Existing source and
+dependency copyright notices and licenses remain applicable.

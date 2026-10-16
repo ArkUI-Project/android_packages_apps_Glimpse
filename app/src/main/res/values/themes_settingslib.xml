@@ -6,6 +6,12 @@
 <resources>
     <!-- Settings activity theme. -->
     <style name="Theme.SettingsLib" parent="Theme.Material3Expressive.DayNight.NoActionBar">
+        <item name="android:windowActivityTransitions">true</item>
+        <item name="android:windowBackground">@color/album_settings_background</item>
+        <item name="android:colorBackground">@color/album_settings_background</item>
+        <item name="colorSurface">@color/album_settings_background</item>
+        <item name="colorOnSurface">@color/album_settings_text</item>
+        <item name="colorOnSurfaceVariant">@color/album_settings_secondary</item>
         <item name="android:listPreferredItemPaddingLeft">24dp</item>
         <item name="android:listPreferredItemPaddingStart">24dp</item>
         <item name="alertDialogTheme">@style/Theme.SettingsLib.AlertDialog</item>
@@ -22,6 +28,10 @@
 
     <!-- Settings preference style. -->
     <style name="Theme.SettingsLib.PreferenceTheme" parent="PreferenceThemeOverlay">
+        <item name="preferenceStyle">@style/Widget.Albums.Preference</item>
+        <item name="checkBoxPreferenceStyle">@style/Widget.Albums.CheckBoxPreference</item>
+        <item name="preferenceCategoryStyle">@style/Widget.Albums.PreferenceCategory</item>
+        <item name="preferenceCategoryTitleTextColor">@color/album_settings_primary</item>
         <item name="android:divider">@android:color/transparent</item>
         <item name="android:dividerHeight">0dp</item>
         <item name="android:listPreferredItemPaddingLeft">32dp</item>
@@ -37,7 +47,31 @@
     </style>
 
     <style name="Theme.SettingsLib.SwitchPreferenceCompat" parent="@style/Preference.SwitchPreferenceCompat.Material">
+        <item name="layout">@layout/album_preference</item>
         <item name="widgetLayout">@layout/settingslib_switch_compat</item>
+    </style>
+
+    <style name="Widget.Albums.Preference" parent="Preference.Material">
+        <item name="layout">@layout/album_preference</item>
+    </style>
+    <style name="Widget.Albums.CheckBoxPreference" parent="Preference.CheckBoxPreference.Material">
+        <item name="layout">@layout/album_preference</item>
+    </style>
+    <style name="Widget.Albums.PreferenceCategory" parent="Preference.Category.Material">
+        <item name="layout">@layout/album_preference_category</item>
+    </style>
+
+    <style name="TextAppearance.Albums.SettingsExpanded" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:textSize">36dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">@color/album_settings_text</item>
+    </style>
+    <style name="TextAppearance.Albums.SettingsCollapsed" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">22dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">@color/album_settings_text</item>
     </style>
 
     <!-- MaterialSwitch style -->

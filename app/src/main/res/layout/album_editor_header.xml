@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The ArkUI Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="72dp"
+    android:gravity="center_vertical" android:paddingHorizontal="12dp">
+    <com.google.android.material.button.MaterialButton android:id="@+id/editorClose"
+        style="@style/Widget.Albums.ViewerIcon" android:contentDescription="@string/albums_close"
+        app:icon="@drawable/ic_close" />
+    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:layout_marginHorizontal="12dp"
+        android:text="@string/albums_edit_action" android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Material3.TitleLarge" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/editorSave"
+        style="@style/Widget.Material3Expressive.Button"
+        android:layout_width="wrap_content" android:layout_height="48dp"
+        android:insetTop="0dp" android:insetBottom="0dp"
+        android:text="@string/albums_save_copy" />
+</LinearLayout>

@@ -3,36 +3,44 @@
      SPDX-FileCopyrightText: The LineageOS Project
      SPDX-FileCopyrightText: 2026 The ArkUI Project
      SPDX-License-Identifier: Apache-2.0
+     Modified for ArkUI: renamed package and application identity.
 -->
 <resources>
     <!-- Base application theme -->
-    <style name="Theme.Glimpse" parent="Theme.Material3Expressive.DayNight.NoActionBar">
+    <style name="Theme.Albums" parent="Theme.Material3Expressive.DayNight.NoActionBar">
+        <item name="android:windowActivityTransitions">true</item>
         <item name="android:windowLayoutInDisplayCutoutMode">always</item>
         <item name="windowActionModeOverlay">true</item>
+        <item name="motionSpringFastSpatial">@style/Motion.Material3.Spring.Expressive.Fast.Spatial</item>
+        <item name="motionSpringFastEffects">@style/Motion.Material3.Spring.Expressive.Fast.Effects</item>
+        <item name="motionSpringDefaultSpatial">@style/Motion.Material3.Spring.Expressive.Default.Spatial</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Material3Expressive.MaterialAlertDialog</item>
+        <item name="materialSearchBarStyle">@style/Widget.Material3Expressive.SearchBar.CenteredText.AppBarWithSearch</item>
+        <item name="materialSearchViewStyle">@style/Widget.Material3Expressive.SearchView.AppBarWithSearch</item>
+        <item name="materialSearchViewToolbarStyle">@style/Widget.Material3Expressive.SearchView.Toolbar.AppBarWithSearch</item>
+        <item name="materialSearchViewToolbarHeight">@dimen/m3e_searchview_appbarwithsearch_toolbar_height</item>
     </style>
 
     <!-- Top app bar option -->
-    <style name="Theme.Glimpse.TopAppBarOption">
+    <style name="Theme.Albums.TopAppBarOption">
         <item name="android:iconTint">?attr/colorOnSurface</item>
         <item name="iconTint">?attr/colorOnSurface</item>
     </style>
 
     <!-- Bottom app bar option -->
-    <style name="Theme.Glimpse.BottomAppBarOption">
+    <style name="Theme.Albums.BottomAppBarOption">
         <item name="android:iconTint">?attr/colorOnSurface</item>
         <item name="iconTint">?attr/colorOnSurface</item>
     </style>
 
     <!-- Media viewer -->
-    <style name="Theme.Glimpse.MediaViewer" parent="Theme.Glimpse">
-        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
-    </style>
+    <style name="Theme.Albums.MediaViewer" parent="Theme.Albums" />
 
     <!-- Media viewer bottom sheet -->
-    <style name="Theme.Glimpse.MediaViewer.BottomSheet" />
+    <style name="Theme.Albums.MediaViewer.BottomSheet" />
 
     <!-- Media viewer bottom sheet buttons -->
-    <style name="Theme.Glimpse.MediaViewer.BottomSheet.Button">
+    <style name="Theme.Albums.MediaViewer.BottomSheet.Button">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
@@ -48,10 +56,10 @@
     </style>
 
     <!-- Media info bottom sheet dialog -->
-    <style name="Theme.Glimpse.MediaInfoBottomSheetDialog" />
+    <style name="Theme.Albums.MediaInfoBottomSheetDialog" />
 
     <!-- Media info bottom sheet dialog date/time text -->
-    <style name="Theme.Glimpse.MediaInfoBottomSheetDialog.DateTimeText">
+    <style name="Theme.Albums.MediaInfoBottomSheetDialog.DateTimeText">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:letterSpacing">0.03</item>
@@ -62,13 +70,13 @@
     </style>
 
     <!-- Media info bottom sheet dialog list item -->
-    <style name="Theme.Glimpse.MediaInfoBottomSheetDialog.ListItem">
+    <style name="Theme.Albums.MediaInfoBottomSheetDialog.ListItem">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
     </style>
 
     <!-- Set wallpaper dialog theme -->
-    <style name="Theme.Glimpse.SetWallpaperDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog.Centered">
+    <style name="Theme.Albums.SetWallpaperDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog.Centered">
         <item name="listItemLayout">@layout/set_wallpaper_dialog_item</item>
     </style>
 </resources>

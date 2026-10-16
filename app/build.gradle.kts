@@ -1,6 +1,7 @@
 /*
  * SPDX-FileCopyrightText: The LineageOS Project
  * SPDX-License-Identifier: Apache-2.0
+ * Modified for ArkUI: renamed package and application identity.
  */
 
 plugins {
@@ -9,11 +10,11 @@ plugins {
 }
 
 android {
-    namespace = "org.lineageos.glimpse"
+    namespace = "org.arkui.albums"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "org.lineageos.glimpse"
+        applicationId = "org.arkui.albums"
         minSdk = 30
         targetSdk = 36
         versionCode = 1

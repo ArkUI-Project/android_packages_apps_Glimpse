@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The ArkUI Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="albums_search_title">找回一段回忆</string>
+    <string name="albums_search_hint">按名称或日期查找照片和相簿。</string>
+    <string name="albums_recent_searches">最近搜索</string>
+    <string name="albums_clear_recent">清除</string>
+    <string name="albums_search_example">从一个名字或日期开始</string>
+    <string name="albums_search_example_hint">试试相簿名、文件名，或 2026-10 这样的日期。</string>
+    <string name="albums_search_results">%1$d 项照片与视频 · %2$d 个相簿</string>
+    <string name="albums_manage">管理</string>
+</resources>

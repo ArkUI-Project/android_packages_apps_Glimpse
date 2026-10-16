@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The ArkUI Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="albums_adjust">Adjust</string>
+    <string name="albums_edit">Edit photo</string>
+    <string name="albums_crop">Crop</string>
+    <string name="albums_rotate">Rotate</string>
+    <string name="albums_mirror">Mirror</string>
+    <string name="albums_brightness">Brightness</string>
+    <string name="albums_contrast">Contrast</string>
+    <string name="albums_saturation">Saturation</string>
+    <string name="albums_reset">Reset</string>
+    <string name="albums_original">Original ratio</string>
+    <string name="albums_edit_preview">Edited photo preview</string>
+    <string name="albums_save_copy">Save copy</string>
+    <string name="albums_saved_copy">Saved to Pictures/Edited</string>
+    <string name="albums_edit_copy_message">Saves a new, centered-crop copy up to 4096 px in Pictures/Edited without location metadata. Your original is kept.</string>
+    <string name="albums_processing">Processing…</string>
+    <string name="albums_editor_error">Could not edit this photo. Close and reopen it, or try saving again.</string>
+</resources>

@@ -2,6 +2,7 @@
 <!--
      SPDX-FileCopyrightText: The LineageOS Project
      SPDX-License-Identifier: Apache-2.0
+     Modified for ArkUI: renamed package and application identity.
 -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
@@ -30,7 +31,7 @@
             app:summary="@string/double_tap_to_seek_enabled_description"
             app:title="@string/double_tap_to_seek_enabled_title" />
 
-        <SeekBarPreference
+        <org.arkui.albums.albums.AlbumSliderPreference
             android:max="30"
             app:defaultValue="10"
             app:dependency="double_tap_to_seek_enabled"

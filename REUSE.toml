@@ -1,10 +1,23 @@
 # SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-FileCopyrightText: 2026 The ArkUI Project
 # SPDX-License-Identifier: Apache-2.0
 
 version = 1
-SPDX-PackageName = "Glimpse"
-SPDX-PackageSupplier = "The LineageOS Project"
-SPDX-PackageDownloadLocation = "https://github.com/LineageOS/android_packages_apps_Glimpse"
+SPDX-PackageName = "Albums"
+SPDX-PackageSupplier = "The ArkUI Project"
+SPDX-PackageDownloadLocation = "https://github.com/ArkUI-Project/android_packages_apps_Glimpse"
+
+[[annotations]]
+path = ["NOTICE", "app/src/main/res/raw/albums_notice.txt"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2026 The ArkUI Project", "The LineageOS Project", "2023-2026 IacobIacob01"]
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "app/src/main/res/raw/albums_apache_license.txt"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Apache Software Foundation"
+SPDX-License-Identifier = "Apache-2.0"
 
 [[annotations]]
 path = [".github/workflows/**", ".gitignore", "app/.gitignore"]

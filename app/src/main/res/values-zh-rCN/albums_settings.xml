@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The ArkUI Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="albums_appearance">外观</string>
+    <string name="albums_appearance_summary">渐进式模糊和照片网格</string>
+    <string name="albums_browsing">浏览</string>
+    <string name="albums_browsing_summary">排序方式和日期分组</string>
+    <string name="albums_hidden_summary">使用系统隐私密码打开</string>
+    <string name="albums_privacy_unavailable">系统隐私密码验证暂不可用，已隐藏相簿保持锁定。</string>
+    <string name="albums_playback_summary">视频控制和浏览手势</string>
+    <string name="albums_permissions">权限</string>
+    <string name="albums_permissions_summary">照片和视频的访问权限</string>
+    <string name="albums_about_summary">相册信息和开源许可证</string>
+    <string name="albums_progressive_blur">渐进式模糊</string>
+    <string name="albums_progressive_blur_summary">逐渐模糊底部导航栏后方的照片。系统模糊不可用时使用实色背景。</string>
+    <string name="albums_columns_summary">照片网格每行显示的列数</string>
+    <string name="albums_group_date_summary">在照片时间线中显示日期标题</string>
+    <string name="albums_media_access">照片和视频访问权限</string>
+    <string name="albums_app_permissions_summary">在系统设置中管理全部权限</string>
+    <string name="albums_access_full">可访问所有照片和视频</string>
+    <string name="albums_access_none">尚未允许访问照片和视频，点按授予权限。</string>
+    <string name="albums_licenses_summary">作者署名、修改声明和 Apache 2.0 许可证</string>
+</resources>

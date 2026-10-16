@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The ArkUI Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/albumNavPhotos" android:title="@string/albums_photos" android:icon="@drawable/ic_image" />
+    <item android:id="@+id/albumNavAlbums" android:title="@string/albums_albums" android:icon="@drawable/ic_albums" />
+    <item android:id="@+id/albumNavLibrary" android:title="@string/albums_library" android:icon="@drawable/ic_library" />
+</menu>

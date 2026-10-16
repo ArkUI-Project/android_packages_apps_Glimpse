@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The ArkUI Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <color name="album_settings_background">@android:color/system_surface_container_dark</color>
+    <color name="album_settings_card">@android:color/system_surface_bright_dark</color>
+    <color name="album_settings_text">@android:color/system_on_surface_dark</color>
+    <color name="album_settings_secondary">@android:color/system_on_surface_variant_dark</color>
+    <color name="album_settings_primary">@android:color/system_primary_dark</color>
+    <color name="album_settings_icon_container">@android:color/system_surface_container_highest_dark</color>
+</resources>

@@ -1,0 +1,14 @@
+/*
+ * SPDX-FileCopyrightText: The LineageOS Project
+ * SPDX-License-Identifier: Apache-2.0
+ * Modified for ArkUI: renamed package and application identity.
+ */
+
+package org.arkui.albums.ext
+
+import android.app.Application
+import android.content.Context
+import androidx.lifecycle.AndroidViewModel
+
+val AndroidViewModel.applicationContext: Context
+    get() = getApplication<Application>().applicationContext

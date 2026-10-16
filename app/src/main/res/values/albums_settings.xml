@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The ArkUI Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="albums_appearance">Appearance</string>
+    <string name="albums_appearance_summary">Progressive blur and photo grid</string>
+    <string name="albums_browsing">Browsing</string>
+    <string name="albums_browsing_summary">Sorting and date groups</string>
+    <string name="albums_hidden_summary">Open with your system privacy password</string>
+    <string name="albums_privacy_unavailable">System privacy password verification is unavailable. Hidden albums remain locked.</string>
+    <string name="albums_playback_summary">Video controls and navigation gestures</string>
+    <string name="albums_permissions">Permissions</string>
+    <string name="albums_permissions_summary">Photo and video access</string>
+    <string name="albums_about_summary">About Albums and open source licenses</string>
+    <string name="albums_progressive_blur">Progressive blur</string>
+    <string name="albums_progressive_blur_summary">Gradually blur photos behind the bottom navigation bar. Uses a solid surface when system blur is unavailable.</string>
+    <string name="albums_columns_summary">Number of columns in the photo grid</string>
+    <string name="albums_group_date_summary">Show date headings in your photo timeline</string>
+    <string name="albums_media_access">Photo and video access</string>
+    <string name="albums_app_permissions_summary">Manage all permissions in system settings</string>
+    <string name="albums_access_full">All photos and videos</string>
+    <string name="albums_access_none">No photos or videos allowed. Tap to allow access.</string>
+    <string name="albums_licenses_summary">Credits, modifications and Apache License 2.0</string>
+</resources>

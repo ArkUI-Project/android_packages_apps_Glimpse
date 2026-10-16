@@ -2,13 +2,14 @@
 <!--
      SPDX-FileCopyrightText: The LineageOS Project
      SPDX-License-Identifier: Apache-2.0
+     Modified for ArkUI: renamed package and application identity.
 -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
         android:id="@+id/share"
-        style="@style/Theme.Glimpse.TopAppBarOption"
+        style="@style/Theme.Albums.TopAppBarOption"
         android:contentDescription="@string/file_action_share"
         android:icon="@drawable/ic_share"
         android:title="@string/file_action_share"
@@ -16,7 +17,7 @@
 
     <item
         android:id="@+id/moveToTrash"
-        style="@style/Theme.Glimpse.TopAppBarOption"
+        style="@style/Theme.Albums.TopAppBarOption"
         android:contentDescription="@string/file_action_move_to_trash"
         android:icon="@drawable/ic_delete"
         android:title="@string/file_action_move_to_trash"

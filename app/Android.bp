@@ -1,21 +1,26 @@
 //
 // SPDX-FileCopyrightText: The LineageOS Project
 // SPDX-License-Identifier: Apache-2.0
+// Modified for ArkUI: renamed package and application identity.
 //
 
 package {
-    default_applicable_licenses: ["Android-Apache-2.0"],
+    default_applicable_licenses: ["Albums-license"],
 }
 
 android_app {
-    name: "Glimpse",
+    name: "Albums",
 
-    srcs: ["src/main/java/**/*.kt"],
+    srcs: [
+        "src/main/java/**/*.kt",
+        "src/platform/java/**/*.kt",
+    ],
     resource_dirs: ["src/main/res"],
     manifest: "src/main/AndroidManifest.xml",
 
-    sdk_version: "36",
-    product_specific: true,
+    // ArkUI's compositor API is provided by the platform, as in ArkAssistant.
+    platform_apis: true,
+    system_ext_specific: true,
 
     aaptflags: [
         // DO NOT EDIT THIS SECTION MANUALLY
@@ -28,15 +33,16 @@ android_app {
     use_embedded_native_libs: true,
 
     overrides: [
+        "Glimpse",
         "Gallery",
         "Gallery3D",
         "GalleryNew3D",
     ],
 
     required: [
-        "GlimpseFrameworksBaseOverlay",
-        "initial-package-stopped-states-org.lineageos.glimpse",
-        "preinstalled-packages-org.lineageos.glimpse",
+        "AlbumsFrameworksBaseOverlay",
+        "initial-package-stopped-states-org.arkui.albums",
+        "preinstalled-packages-org.arkui.albums",
     ],
 
     static_libs: [
@@ -52,13 +58,13 @@ android_app {
         "androidx.lifecycle_lifecycle-runtime-ktx",
         "androidx.lifecycle_lifecycle-service",
         "androidx.lifecycle_lifecycle-viewmodel-savedstate",
-        "Glimpse_androidx.media3_media3-common-ktx",
-        "Glimpse_androidx.media3_media3-exoplayer",
-        "Glimpse_androidx.media3_media3-exoplayer-dash",
-        "Glimpse_androidx.media3_media3-exoplayer-hls",
-        "Glimpse_androidx.media3_media3-exoplayer-rtsp",
-        "Glimpse_androidx.media3_media3-exoplayer-smoothstreaming",
-        "Glimpse_androidx.media3_media3-ui",
+        "Albums_androidx.media3_media3-common-ktx",
+        "Albums_androidx.media3_media3-exoplayer",
+        "Albums_androidx.media3_media3-exoplayer-dash",
+        "Albums_androidx.media3_media3-exoplayer-hls",
+        "Albums_androidx.media3_media3-exoplayer-rtsp",
+        "Albums_androidx.media3_media3-exoplayer-smoothstreaming",
+        "Albums_androidx.media3_media3-ui",
         "androidx.navigation_navigation-common",
         "androidx.navigation_navigation-fragment-ktx",
         "androidx.navigation_navigation-runtime",
@@ -69,14 +75,14 @@ android_app {
         "androidx.recyclerview_recyclerview-selection",
         "androidx.savedstate_savedstate",
         "androidx.viewpager2_viewpager2",
-        "Glimpse_com.adobe.xmp_xmpcore",
-        "Glimpse_com.github.bumptech.glide_glide",
-        "Glimpse_com.github.bumptech.glide_okhttp3-integration",
-        "Glimpse_com.google.android.material_material",
-        "Glimpse_com.squareup.okhttp3_okhttp",
-        "Glimpse_com.squareup.okhttp3_okhttp-android",
-        "Glimpse_io.github.panpf.zoomimage_zoomimage-core-android",
-        "Glimpse_io.github.panpf.zoomimage_zoomimage-view-glide",
+        "Albums_com.adobe.xmp_xmpcore",
+        "Albums_com.github.bumptech.glide_glide",
+        "Albums_com.github.bumptech.glide_okhttp3-integration",
+        "Albums_com.google.android.material_material",
+        "Albums_com.squareup.okhttp3_okhttp",
+        "Albums_com.squareup.okhttp3_okhttp-android",
+        "Albums_io.github.panpf.zoomimage_zoomimage-core-android",
+        "Albums_io.github.panpf.zoomimage_zoomimage-view-glide",
         "kotlin-stdlib",
     ],
 
@@ -88,17 +94,17 @@ android_app {
 }
 
 prebuilt_etc {
-    name: "initial-package-stopped-states-org.lineageos.glimpse",
+    name: "initial-package-stopped-states-org.arkui.albums",
     product_specific: true,
     sub_dir: "sysconfig",
-    src: "initial-package-stopped-states-org.lineageos.glimpse.xml",
+    src: "initial-package-stopped-states-org.arkui.albums.xml",
     filename_from_src: true,
 }
 
 prebuilt_etc {
-    name: "preinstalled-packages-org.lineageos.glimpse",
+    name: "preinstalled-packages-org.arkui.albums",
     product_specific: true,
     sub_dir: "sysconfig",
-    src: "preinstalled-packages-org.lineageos.glimpse.xml",
+    src: "preinstalled-packages-org.arkui.albums.xml",
     filename_from_src: true,
 }

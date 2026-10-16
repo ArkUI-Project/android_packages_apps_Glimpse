@@ -1,31 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
      SPDX-FileCopyrightText: The LineageOS Project
-     SPDX-FileCopyrightText: 2026 The ArkUI Project
      SPDX-License-Identifier: Apache-2.0
+     Modified for ArkUI: renamed package and application identity.
 -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/motionPhoto" android:title="@string/motion_photo_show_video"
+        android:icon="@drawable/ic_motion_play" android:checkable="true" android:visible="false" />
 
     <item
         android:id="@+id/useAs"
-        style="@style/Theme.Glimpse.TopAppBarOption"
+        style="@style/Theme.Albums.TopAppBarOption"
         android:contentDescription="@string/file_action_use_as"
         android:icon="@drawable/ic_contact_page"
         android:title="@string/file_action_use_as" />
 
     <item
         android:id="@+id/info"
-        style="@style/Theme.Glimpse.TopAppBarOption"
+        style="@style/Theme.Albums.TopAppBarOption"
         android:contentDescription="@string/file_action_information"
         android:icon="@drawable/ic_info"
         android:title="@string/file_action_information" />
-
-    <item
-        android:id="@+id/moveToFolder"
-        android:title="@string/folder_action_move_to" />
-
-    <item
-        android:id="@+id/copyToFolder"
-        android:title="@string/folder_action_copy_to" />
 
 </menu>

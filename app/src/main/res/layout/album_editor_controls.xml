@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The ArkUI Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/editorControls" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:orientation="vertical"
+    android:padding="16dp" android:background="@drawable/album_editor_panel">
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/editorMode" style="@style/Widget.Material3Expressive.MaterialButtonToggleGroup"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        app:singleSelection="true" app:selectionRequired="true" app:checkedButton="@id/editorCropMode">
+        <com.google.android.material.button.MaterialButton android:id="@+id/editorCropMode"
+            style="@style/Widget.Albums.EditorChoice" android:layout_width="0dp"
+            android:layout_weight="1" android:text="@string/albums_crop" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/editorAdjustMode"
+            style="@style/Widget.Albums.EditorChoice" android:layout_width="0dp"
+            android:layout_weight="1" android:text="@string/albums_adjust" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+    <LinearLayout android:id="@+id/editorCropPanel" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:minHeight="132dp" android:orientation="vertical" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center">
+            <com.google.android.material.button.MaterialButton android:id="@+id/editorRotate"
+                style="@style/Widget.Albums.EditorChoice" android:layout_width="wrap_content"
+                android:text="@string/albums_rotate" app:icon="@drawable/ic_album_rotate" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/editorMirror"
+                style="@style/Widget.Albums.EditorChoice" android:layout_width="wrap_content"
+                android:layout_marginStart="12dp" android:text="@string/albums_mirror"
+                android:checkable="true" app:toggleCheckedStateOnClick="false"
+                app:icon="@drawable/ic_album_mirror" />
+        </LinearLayout>
+        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:scrollbars="none">
+            <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/editorRatios"
+                style="@style/Widget.Material3Expressive.MaterialButtonToggleGroup"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                app:singleSelection="true" app:selectionRequired="true" app:checkedButton="@id/editorRatioOriginal">
+                <com.google.android.material.button.MaterialButton android:id="@+id/editorRatioOriginal"
+                    style="@style/Widget.Albums.EditorChoice" android:text="@string/albums_original" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/editorRatioSquare"
+                    style="@style/Widget.Albums.EditorChoice" android:text="1:1" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/editorRatioLandscape"
+                    style="@style/Widget.Albums.EditorChoice" android:text="4:3" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/editorRatioPortrait"
+                    style="@style/Widget.Albums.EditorChoice" android:text="3:4" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/editorRatioWide"
+                    style="@style/Widget.Albums.EditorChoice" android:text="16:9" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/editorRatioTall"
+                    style="@style/Widget.Albums.EditorChoice" android:text="9:16" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+        </HorizontalScrollView>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/editorAdjustPanel" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:minHeight="132dp" android:orientation="vertical" android:gravity="center_vertical"
+        android:visibility="gone">
+        <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/editorAdjustments"
+            style="@style/Widget.Material3Expressive.MaterialButtonToggleGroup"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            app:singleSelection="true" app:selectionRequired="true" app:checkedButton="@id/editorBrightness">
+            <com.google.android.material.button.MaterialButton android:id="@+id/editorBrightness"
+                style="@style/Widget.Albums.EditorChoice" android:layout_width="0dp"
+                android:layout_weight="1" android:text="@string/albums_brightness" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/editorContrast"
+                style="@style/Widget.Albums.EditorChoice" android:layout_width="0dp"
+                android:layout_weight="1" android:text="@string/albums_contrast" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/editorSaturation"
+                style="@style/Widget.Albums.EditorChoice" android:layout_width="0dp"
+                android:layout_weight="1" android:text="@string/albums_saturation" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:gravity="center_vertical">
+            <com.google.android.material.slider.Slider android:id="@+id/editorSlider"
+                android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1" />
+            <TextView android:id="@+id/editorValue" android:layout_width="52dp"
+                android:layout_height="wrap_content" android:gravity="end"
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:textColor="?attr/colorPrimary" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+        <TextView android:id="@+id/editorStatus" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="@string/albums_edit_copy_message"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/editorReset"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content" android:layout_height="48dp"
+            android:text="@string/albums_reset" />
+    </LinearLayout>
+</LinearLayout>

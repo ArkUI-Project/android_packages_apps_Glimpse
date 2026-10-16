@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The ArkUI Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="albums_adjust">调整</string>
+    <string name="albums_edit">编辑照片</string>
+    <string name="albums_crop">裁剪</string>
+    <string name="albums_rotate">旋转</string>
+    <string name="albums_mirror">镜像</string>
+    <string name="albums_brightness">亮度</string>
+    <string name="albums_contrast">对比度</string>
+    <string name="albums_saturation">饱和度</string>
+    <string name="albums_reset">重置</string>
+    <string name="albums_original">原始比例</string>
+    <string name="albums_edit_preview">照片编辑预览</string>
+    <string name="albums_save_copy">保存副本</string>
+    <string name="albums_saved_copy">已保存到 Pictures/Edited</string>
+    <string name="albums_edit_copy_message">居中裁剪并另存为最大 4096 像素的副本到 Pictures/Edited，不含位置元数据。原照片会保留。</string>
+    <string name="albums_processing">正在处理…</string>
+    <string name="albums_editor_error">无法编辑此照片，请关闭后重新打开，或重试保存。</string>
+</resources>

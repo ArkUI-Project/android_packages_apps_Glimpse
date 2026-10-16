@@ -2,13 +2,14 @@
 <!--
      SPDX-FileCopyrightText: The LineageOS Project
      SPDX-License-Identifier: Apache-2.0
+     Modified for ArkUI: renamed package and application identity.
 -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
         android:id="@+id/restoreFromTrash"
-        style="@style/Theme.Glimpse.TopAppBarOption"
+        style="@style/Theme.Albums.TopAppBarOption"
         android:contentDescription="@string/file_action_restore_from_trash"
         android:icon="@drawable/ic_restore_from_trash"
         android:title="@string/file_action_restore_from_trash"
@@ -16,7 +17,7 @@
 
     <item
         android:id="@+id/deleteForever"
-        style="@style/Theme.Glimpse.TopAppBarOption"
+        style="@style/Theme.Albums.TopAppBarOption"
         android:contentDescription="@string/file_action_delete_forever"
         android:icon="@drawable/ic_delete_forever"
         android:title="@string/file_action_delete_forever"

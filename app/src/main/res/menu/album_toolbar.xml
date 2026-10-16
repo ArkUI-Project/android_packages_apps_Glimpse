@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The ArkUI Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/albumSort" android:title="@string/albums_sort" android:icon="@drawable/ic_album_sort" app:showAsAction="always" />
+    <item android:id="@+id/albumCreate" android:title="@string/albums_create" android:icon="@drawable/ic_album_add" app:showAsAction="never" />
+    <item android:id="@+id/albumSettings" android:title="@string/albums_settings" android:icon="@drawable/ic_settings" app:showAsAction="never" />
+    <item android:id="@+id/albumSelect" android:title="@string/albums_select" app:showAsAction="never" />
+    <item android:id="@+id/albumSelectAll" android:title="@string/albums_select_all" app:showAsAction="never" />
+    <item android:id="@+id/albumShare" android:title="@string/albums_share" android:icon="@drawable/ic_share" app:showAsAction="ifRoom" />
+    <item android:id="@+id/albumFavorite" android:title="@string/albums_favorites" app:showAsAction="never" />
+    <item android:id="@+id/albumCopy" android:title="@string/albums_copy" app:showAsAction="never" />
+    <item android:id="@+id/albumMove" android:title="@string/albums_move" app:showAsAction="never" />
+    <item android:id="@+id/albumRename" android:title="@string/albums_rename" app:showAsAction="never" />
+    <item android:id="@+id/albumCover" android:title="@string/albums_cover" app:showAsAction="never" />
+    <item android:id="@+id/albumTrash" android:title="@string/albums_delete" android:icon="@drawable/ic_delete" app:showAsAction="ifRoom" />
+    <item android:id="@+id/albumRestore" android:title="@string/albums_restore" app:showAsAction="ifRoom" />
+    <item android:id="@+id/albumDeleteForever" android:title="@string/albums_delete_forever" app:showAsAction="never" />
+</menu>

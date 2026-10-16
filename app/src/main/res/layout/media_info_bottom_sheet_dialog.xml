@@ -2,6 +2,7 @@
 <!--
      SPDX-FileCopyrightText: The LineageOS Project
      SPDX-License-Identifier: Apache-2.0
+     Modified for ArkUI: renamed package and application identity.
 -->
 <androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -30,7 +31,7 @@
 
             <TextView
                 android:id="@+id/dateTextView"
-                style="@style/Theme.Glimpse.MediaInfoBottomSheetDialog.DateTimeText"
+                style="@style/Theme.Albums.MediaInfoBottomSheetDialog.DateTimeText"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
@@ -38,7 +39,7 @@
 
             <TextView
                 android:id="@+id/timeTextView"
-                style="@style/Theme.Glimpse.MediaInfoBottomSheetDialog.DateTimeText"
+                style="@style/Theme.Albums.MediaInfoBottomSheetDialog.DateTimeText"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/dateTextView"
@@ -62,30 +63,30 @@
                 app:layout_constraintTop_toBottomOf="@+id/timeTextView" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <org.lineageos.glimpse.ui.views.ListItem
+        <org.arkui.albums.ui.views.ListItem
             android:id="@+id/artistInfoListItem"
-            style="@style/Theme.Glimpse.MediaInfoBottomSheetDialog.ListItem"
+            style="@style/Theme.Albums.MediaInfoBottomSheetDialog.ListItem"
             app:headlineText="John Doe"
             app:leadingIconImage="@drawable/ic_person"
             app:supportingText="MS Paint • Copyright, The LineageOS Project, 2023" />
 
-        <org.lineageos.glimpse.ui.views.ListItem
+        <org.arkui.albums.ui.views.ListItem
             android:id="@+id/cameraInfoListItem"
-            style="@style/Theme.Glimpse.MediaInfoBottomSheetDialog.ListItem"
+            style="@style/Theme.Albums.MediaInfoBottomSheetDialog.ListItem"
             app:headlineText="Galaxy XX"
             app:leadingIconImage="@drawable/ic_camera"
             app:supportingText="1/3616s • ƒ/2.4 • 28mm" />
 
-        <org.lineageos.glimpse.ui.views.ListItem
+        <org.arkui.albums.ui.views.ListItem
             android:id="@+id/mediaInfoListItem"
-            style="@style/Theme.Glimpse.MediaInfoBottomSheetDialog.ListItem"
+            style="@style/Theme.Albums.MediaInfoBottomSheetDialog.ListItem"
             app:headlineText="Image.jpg"
             app:leadingIconImage="@drawable/ic_image"
             app:supportingText="image/jpg • 12.0MP • 3000 x 4000" />
 
-        <org.lineageos.glimpse.ui.views.ListItem
+        <org.arkui.albums.ui.views.ListItem
             android:id="@+id/locationInfoListItem"
-            style="@style/Theme.Glimpse.MediaInfoBottomSheetDialog.ListItem"
+            style="@style/Theme.Albums.MediaInfoBottomSheetDialog.ListItem"
             android:visibility="gone"
             app:headlineText="Ohio, US"
             app:leadingIconImage="@drawable/ic_location_on"

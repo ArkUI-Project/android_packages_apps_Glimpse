@@ -1,0 +1,13 @@
+// SPDX-FileCopyrightText: 2026 The ArkUI Project
+// SPDX-License-Identifier: Apache-2.0
+// Modified for ArkUI: renamed package and application identity.
+
+license {
+    name: "Albums-license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: [
+        "LICENSES/Apache-2.0.txt",
+        "NOTICE",
+    ],
+}

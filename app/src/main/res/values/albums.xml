@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The ArkUI Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <style name="Widget.Albums.IconButton" parent="Widget.Material3Expressive.Button.IconButton.Filled">
+        <item name="android:layout_width">56dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconSize">24dp</item>
+    </style>
+    <style name="Widget.Albums.EditorChoice" parent="Widget.Material3Expressive.Button.TonalButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">64dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.LabelLarge</item>
+        <item name="backgroundTint">@color/album_filter_container</item>
+        <item name="android:textColor">@color/album_filter_text</item>
+    </style>
+    <style name="TextAppearance.Albums.PageTitle" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:textSize">40sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.025</item>
+    </style>
+    <style name="Widget.Albums.ViewerIcon" parent="Widget.Material3Expressive.Button.IconButton.Tonal">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="iconSize">24dp</item>
+    </style>
+    <style name="Widget.Albums.ViewerAction" parent="Widget.Material3Expressive.Button.IconButton.Tonal">
+        <item name="android:minWidth">0dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconSize">24dp</item>
+    </style>
+    <string name="albums_edit_action">Edit</string>
+    <string name="albums_search">Search photos, albums, dates</string>
+    <string name="albums_photos">Photos</string>
+    <string name="albums_albums">Albums</string>
+    <string name="albums_library">Library</string>
+    <string name="albums_all">All</string>
+    <string name="albums_videos">Videos</string>
+    <string name="albums_favorites">Favorites</string>
+    <string name="albums_trash">Recently deleted</string>
+    <string name="albums_hidden">Hidden albums</string>
+    <string name="albums_settings">Settings</string>
+    <string name="albums_playback_settings">Playback and gestures</string>
+    <string name="albums_more">More options</string>
+    <string name="albums_sort">Sort and layout</string>
+    <string name="albums_sort_newest">Newest first</string>
+    <string name="albums_sort_oldest">Oldest first</string>
+    <string name="albums_sort_name">Name</string>
+    <string name="albums_sort_size">Size / album item count</string>
+    <string name="albums_grid_columns">Grid columns</string>
+    <string name="albums_group_dates">Group photos by date</string>
+    <string name="albums_today">Today</string>
+    <string name="albums_yesterday">Yesterday</string>
+    <string name="albums_select">Select</string>
+    <string name="albums_select_all">Select all</string>
+    <string name="albums_selected">%1$d selected</string>
+    <string name="albums_share">Share</string>
+    <string name="albums_copy">Copy to album</string>
+    <string name="albums_move">Move to album</string>
+    <string name="albums_rename">Rename</string>
+    <string name="albums_rename_message">Keep the file extension when renaming.</string>
+    <string name="albums_delete">Move to recently deleted</string>
+    <string name="albums_delete_forever">Delete permanently</string>
+    <string name="albums_delete_message">Permanently delete %1$d items? This cannot be undone.</string>
+    <string name="albums_restore">Restore</string>
+    <string name="albums_create">New album</string>
+    <string name="albums_album_name">Album name</string>
+    <string name="albums_create_message">Albums are created in Pictures. Add photos with Copy or Move.</string>
+    <string name="albums_invalid_name">Enter a unique name without slashes or control characters.</string>
+    <string name="albums_pin">Pin album</string>
+    <string name="albums_unpin">Unpin album</string>
+    <string name="albums_hide">Hide from library</string>
+    <string name="albums_unhide">Show in library</string>
+    <string name="albums_hide_message">Hidden albums are excluded from Photos and Favorites. Enter Hidden albums with your system privacy password. Files are not encrypted and remain accessible to other apps with media access.</string>
+    <string name="albums_cover">Set album cover</string>
+    <string name="albums_remove_empty">Remove empty album</string>
+    <string name="albums_pinned">Pinned</string>
+    <string name="albums_trash_message">Restore items before they expire. Android permanently removes them on the expiration date shown.</string>
+    <string name="albums_expires">Expires %1$s</string>
+    <string name="albums_empty_title">Your memories live here</string>
+    <string name="albums_empty_message">Photos and videos on this device will appear here.</string>
+    <string name="albums_no_results">No matches</string>
+    <string name="albums_no_results_message">Try another name or date, or change the filter.</string>
+    <string name="albums_permission_title">Let your photos in</string>
+    <string name="albums_permission_message">Allow photo and video access to browse your library. You can change access in Settings at any time.</string>
+    <string name="albums_partial_access">Some photos or videos are not accessible. Tap to manage access.</string>
+    <string name="albums_grant_access">Choose photo access</string>
+    <string name="albums_open_settings">Open app settings</string>
+    <string name="albums_retry">Try again</string>
+    <string name="albums_error_title">Could not load your library</string>
+    <string name="albums_error_message">Check photo access and try again.</string>
+    <string name="albums_operation_error">The operation could not be completed. Completed items have been kept; your library will refresh.</string>
+    <string name="albums_operation_done">Done</string>
+    <string name="albums_no_destination">Create an album first.</string>
+    <string name="albums_too_many">Select up to 200 items for one operation.</string>
+    <string name="albums_about">About Albums</string>
+    <string name="albums_licenses">Open source licenses</string>
+    <string name="albums_about_message">Albums for ArkUI\n\nBuilt on LineageOS Glimpse. The browsing layout and interactions are adapted from ReFra by IacobIonut01 and contributors, under Apache License 2.0.\n\nReFra reference: 43facd9f5c9a44b21d07c116c23618f3e896097c\nhttps://github.com/IacobIonut01/ReFra\n\nModified for ArkUI in 2026: Android Views implementation, MediaStore integration, album management and localization. This is an independent adaptation, not an official ReFra release.\n\nCopyright The LineageOS Project\nCopyright 2023–2026 IacobIacob01\nCopyright 2026 The ArkUI Project</string>
+    <string name="albums_selected_state">Selected</string>
+    <string name="albums_not_selected_state">Not selected</string>
+    <string name="albums_back">Back</string>
+    <string name="albums_close">Close</string>
+    <string name="albums_camera">Camera</string>
+    <string name="albums_camera_unavailable">No camera app is available.</string>
+    <plurals name="albums_items"><item quantity="one">%d item</item><item quantity="other">%d items</item></plurals>
+</resources>
