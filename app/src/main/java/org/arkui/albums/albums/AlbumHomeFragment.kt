@@ -73,8 +73,8 @@ import org.arkui.albums.ViewActivity
 import org.arkui.albums.models.AlbumType
 import org.arkui.albums.models.MediaType
 import java.text.DateFormat
-import java.util.Calendar
 import java.util.Date
+import java.util.concurrent.TimeUnit
 import org.json.JSONArray
 
 class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
@@ -479,6 +479,15 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
         }
     }
 
+    private data class GridContent(
+        val rows: List<AlbumRow>,
+        val photos: List<AlbumMedia>,
+        val searchRows: List<AlbumRow>,
+        val matches: List<AlbumMedia>,
+        val albumMatches: Int,
+        val count: Int,
+    )
+
     private fun render() {
         val root = view ?: return
         if (returningToGrid) return
@@ -503,8 +512,8 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
             AlbumLibrary.VIDEOS -> getString(R.string.albums_videos)
             HIDDEN -> getString(R.string.albums_hidden)
             null -> getString(intArrayOf(R.string.albums_photos, R.string.albums_albums, R.string.albums_library)[library.tab])
-            else -> library.albums(snapshot.media).find { it.key == collection }?.name
-                ?: arguments?.getString(AlbumCollectionActivity.EXTRA_TITLE) ?: getString(R.string.albums_albums)
+            else -> arguments?.getString(AlbumCollectionActivity.EXTRA_TITLE)
+                ?: getString(R.string.albums_albums)
         }
         toolbar.title = if (hasCollectionCover && !selecting) "" else pageTitle
         if (hasCollectionCover) root.findViewById<TextView>(R.id.albumCoverTitle).text = pageTitle
@@ -522,43 +531,57 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
         val mainQuery = if (searching) "" else query
         val selected = library.selection.toSet()
         renderJob = viewLifecycleOwner.lifecycleScope.launch {
-            val (rows, searchRows, foundMedia) = withContext(Dispatchers.Default) {
-                val mainRows = if (!access || snapshot.failed) emptyList() else when {
-                    folders -> library.albums(snapshot.media).filter {
+            val content = withContext(Dispatchers.Default) {
+                val available = access && !snapshot.failed
+                val findMatches = available && searching && query.isNotEmpty()
+                val albums = if (available && (folders || hub || findMatches)) {
+                    library.albums(snapshot.media)
+                } else emptyList()
+                val photos = if (available && !folders && !hub) {
+                    library.visibleMedia(snapshot.media, mainQuery, collection)
+                } else emptyList()
+                val mainRows = if (!available) emptyList() else when {
+                    folders -> albums.filter {
                         (if (collection == HIDDEN) it.hidden else !it.hidden) && it.name.contains(mainQuery, true)
                     }.map { AlbumRow.Folder(it) }
-                    hub -> hubRows(snapshot.media)
-                    else -> mediaRows(library.visibleMedia(snapshot.media, mainQuery), selected)
+                    hub -> hubRows(snapshot.media, albums)
+                    else -> mediaRows(photos, selected, collection == AlbumLibrary.TRASH)
                 }
-                val matchedMedia = if (!access || snapshot.failed || query.isBlank()) emptyList()
+                val matchedMedia = if (!findMatches) emptyList()
                     else library.visibleMedia(snapshot.media, query, collectionKey = null)
-                val matchedAlbums = if (!access || snapshot.failed || query.isBlank()) emptyList()
-                    else library.albums(snapshot.media).filter { !it.hidden && it.name.contains(query, true) }
+                val matchedAlbums = if (!findMatches) emptyList()
+                    else albums.filter { !it.hidden && it.name.contains(query, true) }
                 val resultRows = buildList<AlbumRow> {
                     if (matchedAlbums.isNotEmpty()) {
                         add(AlbumRow.Heading(getString(R.string.albums_albums), "search-albums"))
-                        addAll(matchedAlbums.map { AlbumRow.Folder(it) })
+                        matchedAlbums.mapTo(this) { AlbumRow.Folder(it) }
                     }
                     if (matchedMedia.isNotEmpty()) {
                         add(AlbumRow.Heading(getString(R.string.albums_photos), "search-media"))
-                        addAll(matchedMedia.map { AlbumRow.Photo(it, it.uri in selected) })
+                        matchedMedia.mapTo(this) { AlbumRow.Photo(it, it.uri in selected) }
                     }
                 }
-                Triple(mainRows, resultRows, matchedMedia)
+                val count = when {
+                    hub -> albums.sumOf { it.media.size }
+                    folders -> mainRows.size
+                    else -> photos.size
+                }
+                GridContent(mainRows, photos, resultRows, matchedMedia, matchedAlbums.size, count)
             }
             if (view !== root) return@launch
-            shownMedia = rows.filterIsInstance<AlbumRow.Photo>().map { it.media }
-            searchMedia = foundMedia
-            if (!searching && library.selection.retainAll(shownMedia.mapTo(hashSetOf()) { it.uri })) {
+            val rows = content.rows
+            val searchRows = content.searchRows
+            shownMedia = content.photos
+            searchMedia = content.matches
+            if (!searching && library.selection.isNotEmpty() &&
+                library.selection.retainAll(shownMedia.mapTo(hashSetOf()) { it.uri })) {
                 render()
                 return@launch
             }
             adapter.submitList(rows)
             searchAdapter.submitList(searchRows)
             toolbar.subtitle = if (selecting) null else resources.getQuantityString(
-                R.plurals.albums_items, if (hub) snapshot.media.count { !it.trashed } else
-                    if (folders) rows.size else shownMedia.size,
-                if (hub) snapshot.media.count { !it.trashed } else if (folders) rows.size else shownMedia.size)
+                R.plurals.albums_items, content.count, content.count)
             if (hasCollectionCover && !selecting) {
                 root.findViewById<TextView>(R.id.albumCoverSummary).text = toolbar.subtitle
                 toolbar.subtitle = null
@@ -567,14 +590,13 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
             root.findViewById<View>(R.id.albumSearchResults).isVisible = query.isNotBlank()
             root.findViewById<TextView>(R.id.albumSearchSummary).apply {
                 isVisible = query.isNotBlank()
-                text = getString(R.string.albums_search_results, foundMedia.size,
-                    searchRows.count { it is AlbumRow.Folder })
+                text = getString(R.string.albums_search_results, searchMedia.size, content.albumMatches)
             }
             root.findViewById<TextView>(R.id.albumSearchEmpty).apply {
                 isVisible = query.isNotBlank() && searchRows.isEmpty() && !snapshot.loading
                 setText(if (!access) R.string.albums_permission_message else R.string.albums_no_results_message)
             }
-            val empty = (rows.isEmpty() || (rows.none { it is AlbumRow.Photo } &&
+            val empty = (rows.isEmpty() || (shownMedia.isEmpty() &&
                 collection == AlbumLibrary.TRASH)) && (!snapshot.loading || !access)
             root.findViewById<View>(R.id.albumEmpty).isVisible = empty
             root.findViewById<TextView>(R.id.albumEmptyTitle).setText(when {
@@ -608,37 +630,41 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
         }
     }
 
-    private fun mediaRows(media: List<AlbumMedia>, selected: Set<Uri>): List<AlbumRow> {
-        val formatter = DateFormat.getDateInstance(DateFormat.FULL)
-        return buildList {
-            var previous: String? = null
-            if (library.collection == AlbumLibrary.TRASH) {
+    private fun mediaRows(media: List<AlbumMedia>, selected: Set<Uri>, trash: Boolean): List<AlbumRow> {
+        val formatter = if (library.groupByDate && library.sort < 2) {
+            DateFormat.getDateInstance(DateFormat.FULL)
+        } else null
+        val zone = formatter?.timeZone
+        // Apply the offset of each instant so local dates also work across DST changes.
+        fun localDay(time: Long) = Math.floorDiv(time + (zone?.getOffset(time) ?: 0), TimeUnit.DAYS.toMillis(1))
+        val today = localDay(System.currentTimeMillis())
+        return buildList(media.size) {
+            var previous = Long.MIN_VALUE
+            if (trash) {
                 add(AlbumRow.Heading(getString(R.string.albums_trash_message), "trash-info"))
             }
             media.forEach {
-                val day = formatter.format(Date(it.timestamp))
-                if (library.groupByDate && library.sort < 2 && day != previous) {
-                    add(AlbumRow.Heading(dayLabel(it.timestamp, day), day))
-                    previous = day
+                if (formatter != null) {
+                    val day = localDay(it.timestamp)
+                    if (day != previous) {
+                        val date = formatter.format(Date(it.timestamp))
+                        val label = when (day) {
+                            today -> getString(R.string.albums_today)
+                            today - 1 -> getString(R.string.albums_yesterday)
+                            else -> date
+                        }
+                        add(AlbumRow.Heading(label, date))
+                        previous = day
+                    }
                 }
                 add(AlbumRow.Photo(it, it.uri in selected))
             }
         }
     }
 
-    private fun dayLabel(time: Long, fallback: String): String {
-        val then = Calendar.getInstance().apply { timeInMillis = time }
-        val today = Calendar.getInstance()
-        fun sameDay(a: Calendar, b: Calendar) = a.get(Calendar.YEAR) == b.get(Calendar.YEAR) &&
-            a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
-        if (sameDay(then, today)) return getString(R.string.albums_today)
-        today.add(Calendar.DAY_OF_YEAR, -1)
-        return if (sameDay(then, today)) getString(R.string.albums_yesterday) else fallback
-    }
-
-    private fun hubRows(media: List<AlbumMedia>): List<AlbumRow> {
+    private fun hubRows(media: List<AlbumMedia>, albums: List<DeviceAlbum>): List<AlbumRow> {
         fun count(number: Int) = resources.getQuantityString(R.plurals.albums_items, number, number)
-        val visible = library.albums(media).filterNot { it.hidden }.flatMap { it.media }
+        val visible = albums.filterNot { it.hidden }.flatMap { it.media }
         return listOf(
             AlbumRow.Action(getString(R.string.albums_favorites), count(visible.count { it.favorite }), R.drawable.ic_album_heart,
                 AlbumLibrary.FAVORITES, visible.firstOrNull { it.favorite }?.uri),
@@ -725,8 +751,7 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
             }))
             val hideAlbums = collection == null || collection == AlbumLibrary.FAVORITES ||
                 collection == AlbumLibrary.VIDEOS
-            val hiddenBuckets = if (hideAlbums) library.albums(library.snapshot.value.media)
-                .filter { it.hidden }.flatMap { it.media }.map { it.bucketId.toString() }.toSet()
+            val hiddenBuckets = if (hideAlbums) library.hiddenBucketIds(library.snapshot.value.media)
                 else emptySet()
             putExtras(AlbumReviewFilter.extras(if (fromSearch) searchMedia else shownMedia,
                 hiddenBuckets, library.search,

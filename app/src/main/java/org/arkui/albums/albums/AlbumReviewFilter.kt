@@ -51,7 +51,9 @@ class AlbumReviewFilter private constructor(
         @Synchronized
         internal fun extras(media: List<AlbumMedia>, hidden: Set<String>, query: String, sort: Int, type: Int): Bundle {
             val token = UUID.randomUUID().toString()
-            sessions[token] = media.mapIndexed { index, item -> item.uri.lastPathSegment!! to index }.toMap()
+            val order = HashMap<String, Int>(media.size)
+            media.forEachIndexed { index, item -> order[requireNotNull(item.uri.lastPathSegment)] = index }
+            sessions[token] = order
             while (sessions.size > 3) sessions.remove(sessions.keys.first())
             return Bundle().apply {
                 putString(KEY, token)

@@ -47,7 +47,7 @@ internal data class AlbumMedia(
     val expires: Long,
 ) {
     val video get() = mimeType.startsWith("video/")
-    val albumKey get() = "$volume:$path"
+    val albumKey = "$volume:$path"
 }
 
 internal data class DeviceAlbum(
@@ -113,7 +113,7 @@ class AlbumLibrary(application: Application, private val savedState: SavedStateH
             delay(120)
             try {
                 val items = withContext(Dispatchers.IO) { queryMedia() }
-                selection.retainAll(items.mapTo(hashSetOf()) { it.uri })
+                if (selection.isNotEmpty()) selection.retainAll(items.mapTo(hashSetOf()) { it.uri })
                 mutableSnapshot.value = LibrarySnapshot(items, loading = false)
             } catch (e: CancellationException) {
                 throw e
@@ -198,14 +198,14 @@ class AlbumLibrary(application: Application, private val savedState: SavedStateH
     internal fun albums(items: List<AlbumMedia>): List<DeviceAlbum> {
         val pinned = preferences.getStringSet("pinned", emptySet()).orEmpty()
         val hidden = preferences.getStringSet("hidden", emptySet()).orEmpty()
-        val groups = items.filterNot { it.trashed }.groupBy { it.albumKey }
-        val result = groups.map { (key, media) ->
+        val groups = items.asSequence().filterNot { it.trashed }.groupBy { it.albumKey }
+        val result = groups.mapTo(ArrayList<DeviceAlbum>(groups.size)) { (key, media) ->
             val first = media.first()
             val coverUri = preferences.getString("cover:$key", null)
             DeviceAlbum(key, first.bucketName.ifBlank { first.path.trimEnd('/') }, first.volume,
                 first.path, media, key in pinned, key in hidden,
-                media.find { it.uri.toString() == coverUri } ?: first)
-        }.toMutableList()
+                coverUri?.let { uri -> media.find { it.uri.toString() == uri } } ?: first)
+        }
         preferences.getStringSet("created", emptySet()).orEmpty().forEach { path ->
             val key = "${MediaStore.VOLUME_EXTERNAL_PRIMARY}:$path"
             if (key !in groups) {
@@ -214,23 +214,38 @@ class AlbumLibrary(application: Application, private val savedState: SavedStateH
                     key in hidden, null))
             }
         }
-        val comparator = when (sort) {
+        val comparator = when (val order = sort) {
             2 -> compareBy<DeviceAlbum> { it.name.lowercase() }
             3 -> compareByDescending<DeviceAlbum> { it.media.size }
-            1 -> compareBy<DeviceAlbum> { it.media.minOfOrNull { media -> media.timestamp } ?: 0 }
-            else -> compareByDescending<DeviceAlbum> {
-                it.media.maxOfOrNull { media -> media.timestamp } ?: Long.MAX_VALUE
+            else -> {
+                // MediaStore returns modification order, not capture order. Scan each
+                // album once instead of walking all its photos on every comparison.
+                val times = groups.mapValues { (_, media) ->
+                    if (order == 1) media.minOf { it.timestamp } else media.maxOf { it.timestamp }
+                }
+                if (order == 1) compareBy<DeviceAlbum> { times[it.key] ?: 0L }
+                else compareByDescending<DeviceAlbum> { times[it.key] ?: Long.MAX_VALUE }
             }
         }
-        return result.sortedWith(compareByDescending<DeviceAlbum> { it.pinned }.then(comparator))
+        result.sortWith(compareByDescending<DeviceAlbum> { it.pinned }.then(comparator))
+        return result
+    }
+
+    internal fun hiddenBucketIds(items: List<AlbumMedia>): Set<String> {
+        val hidden = preferences.getStringSet("hidden", emptySet()).orEmpty()
+        if (hidden.isEmpty()) return emptySet()
+        return items.asSequence().filter { !it.trashed && it.albumKey in hidden }
+            .mapTo(hashSetOf()) { it.bucketId.toString() }
     }
 
     internal fun visibleMedia(items: List<AlbumMedia>, searchQuery: String = search,
         collectionKey: String? = collection): List<AlbumMedia> {
         val hidden = preferences.getStringSet("hidden", emptySet()).orEmpty()
         val query = searchQuery.trim()
-        val dateFormat = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT)
-        val result = items.filter { media ->
+        val dateFormat = if (query.isNotEmpty() && query.all { it in '0'..'9' || it == '-' }) {
+            java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT)
+        } else null
+        val result = items.filterTo(ArrayList<AlbumMedia>()) { media ->
             val inCollection = when (collectionKey) {
                 TRASH -> media.trashed
                 FAVORITES -> !media.trashed && media.favorite && media.albumKey !in hidden
@@ -238,17 +253,18 @@ class AlbumLibrary(application: Application, private val savedState: SavedStateH
                 else -> !media.trashed && (collectionKey?.let { it == media.albumKey }
                     ?: (media.albumKey !in hidden))
             }
-            inCollection && (query.isBlank() || media.name.contains(query, true)
+            inCollection && (query.isEmpty() || media.name.contains(query, true)
                 || media.bucketName.contains(query, true) ||
-                dateFormat.format(java.util.Date(media.timestamp)).contains(query))
+                dateFormat?.format(java.util.Date(media.timestamp))?.contains(query) == true)
         }
-        return when (sort) {
-            1 -> result.sortedWith(compareBy<AlbumMedia> { it.timestamp }.thenBy { it.uri.toString() })
-            2 -> result.sortedBy { it.name.lowercase() }
-            3 -> result.sortedByDescending { it.size }
-            else -> result.sortedWith(compareByDescending<AlbumMedia> { it.timestamp }
+        when (sort) {
+            1 -> result.sortWith(compareBy<AlbumMedia> { it.timestamp }.thenBy { it.uri.toString() })
+            2 -> result.sortBy { it.name.lowercase() }
+            3 -> result.sortByDescending { it.size }
+            else -> result.sortWith(compareByDescending<AlbumMedia> { it.timestamp }
                 .thenBy { it.uri.toString() })
         }
+        return result
     }
 
     internal fun toggleAlbumFlag(flag: String, key: String) {
