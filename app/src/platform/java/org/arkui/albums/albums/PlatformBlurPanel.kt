@@ -18,6 +18,7 @@ import android.view.SurfaceControl
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.PopupWindow
@@ -82,6 +83,9 @@ class PlatformBlurPanel(private val host: AlbumBlurHost) : AlbumBlurHost.Attachm
                 isOutsideTouchable = false
                 setTouchModal(false)
                 setIsLaidOutInScreen(true)
+                // The controls already reserve the gesture inset as padding. Fitting the
+                // popup to the inset display frame would move the whole panel above it.
+                isClippingEnabled = false
                 isAttachedInDecor = false
                 elevation = 0f
                 animationStyle = 0
@@ -136,7 +140,9 @@ class PlatformBlurPanel(private val host: AlbumBlurHost) : AlbumBlurHost.Attachm
             com.google.android.material.R.attr.colorSurfaceContainer)
         private val touchRegion = ViewTreeObserver.OnComputeInternalInsetsListener { insets ->
             insets.setTouchableInsets(ViewTreeObserver.InternalInsetsInfo.TOUCHABLE_INSETS_REGION)
-            insets.touchableRegion.set(0, ramp, width, height)
+            val gestureInset = host.rootWindowInsets?.getInsets(WindowInsets.Type.navigationBars())
+                ?.bottom ?: 0
+            insets.touchableRegion.set(0, ramp, width, (height - gestureInset).coerceAtLeast(ramp))
         }
         private val blur = ViewTreeObserver.OnPreDrawListener {
             updateAppearance()
