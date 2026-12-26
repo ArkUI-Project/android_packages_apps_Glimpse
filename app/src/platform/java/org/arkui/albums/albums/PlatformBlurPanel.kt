@@ -11,6 +11,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.Shader
 import android.graphics.drawable.ColorDrawable
 import android.view.Gravity
@@ -38,9 +39,10 @@ class PlatformBlurPanel(private val host: AlbumBlurHost) : AlbumBlurHost.Attachm
     private var panel: Panel? = null
     private var closed = false
     private val position = IntArray(2)
-    private var geometry = intArrayOf(-1, -1, -1, -1)
+    private val popupBounds = Rect()
     private val density = host.resources.displayMetrics.density
     private val ramp = (88 * density).roundToInt()
+    private val blurRadius = (56 * density).roundToInt().coerceIn(1, 256)
     private val observer = host.viewTreeObserver
     private val enabled get() = systemBlur && preferences.getBoolean("progressive_blur", false)
     private val blurListener = Consumer<Boolean> {
@@ -116,25 +118,31 @@ class PlatformBlurPanel(private val host: AlbumBlurHost) : AlbumBlurHost.Attachm
         val height = child.measuredHeight
         if (height <= 0) return
         host.reserveHeight(height)
-        val values = intArrayOf(position[0], position[1] - ramp, host.width, height + ramp)
         panel?.apply {
             this.alpha = alpha
             updateAppearance()
         }
+        val x = position[0]
+        val y = position[1] - ramp
+        val panelHeight = height + ramp
         if (!window.isShowing) {
-            window.width = values[2]
-            window.height = values[3]
-            window.showAtLocation(host, Gravity.TOP or Gravity.LEFT, values[0], values[1])
-            geometry = values
-        } else if (!geometry.contentEquals(values)) {
-            window.update(values[0], values[1], values[2], values[3])
-            geometry = values
+            window.width = host.width
+            window.height = panelHeight
+            window.showAtLocation(host, Gravity.TOP or Gravity.LEFT, x, y)
+        } else {
+            if (popupBounds.left == x && popupBounds.top == y &&
+                popupBounds.width() == host.width && popupBounds.height() == panelHeight) return
+            window.update(x, y, host.width, panelHeight)
         }
+        popupBounds.set(x, y, x + host.width, y + panelHeight)
     }
 
     private inner class Panel : FrameLayout(host.context) {
         private val paint = Paint()
         private val location = IntArray(2)
+        private val region = Rect()
+        private val appliedRegion = Rect()
+        private var appliedLayerId = -1
         private var lastEnabled: Boolean? = null
         private val tint = MaterialColors.getColor(host,
             com.google.android.material.R.attr.colorSurfaceContainer)
@@ -146,22 +154,40 @@ class PlatformBlurPanel(private val host: AlbumBlurHost) : AlbumBlurHost.Attachm
         }
         private val blur = ViewTreeObserver.OnPreDrawListener {
             updateAppearance()
-            val root = viewRootImpl
-            val surface = root?.surfaceControl
-            if (surface != null && surface.isValid) {
+            updateBlurRegion()
+            true
+        }
+
+        private fun updateBlurRegion() {
+            val root = viewRootImpl ?: return
+            val surface = root.surfaceControl
+            if (surface == null || !surface.isValid) {
+                appliedLayerId = -1
+                return
+            }
+            if (lastEnabled == true && width > 0 && height > 0) {
                 getLocationInSurface(location)
-                SurfaceControl.Transaction().use { transaction ->
-                    if (enabled && width > 0 && height > 0) {
-                        transaction.setProgressiveBlurRegion(surface, location[0].toFloat(),
-                            location[1].toFloat(), (location[0] + width).toFloat(),
-                            (location[1] + height).toFloat(), (56 * density).roundToInt().coerceIn(1, 256))
-                    } else {
-                        transaction.setBlurRegions(surface, emptyArray())
-                    }
-                    root.applyTransactionOnDraw(transaction)
+                region.set(location[0], location[1], location[0] + width, location[1] + height)
+            } else {
+                region.setEmpty()
+            }
+            // The compositor keeps sampling live photos until the region changes. A
+            // replacement layer needs its own transaction even at identical bounds.
+            val layerId = surface.layerId
+            if (layerId == appliedLayerId && region == appliedRegion) return
+            SurfaceControl.Transaction().use { transaction ->
+                if (region.isEmpty) {
+                    transaction.setBlurRegions(surface, emptyArray())
+                } else {
+                    transaction.setProgressiveBlurRegion(surface, region.left.toFloat(),
+                        region.top.toFloat(), region.right.toFloat(), region.bottom.toFloat(),
+                        blurRadius)
+                }
+                if (root.applyTransactionOnDraw(transaction)) {
+                    appliedLayerId = layerId
+                    appliedRegion.set(region)
                 }
             }
-            true
         }
 
         init {
@@ -172,10 +198,11 @@ class PlatformBlurPanel(private val host: AlbumBlurHost) : AlbumBlurHost.Attachm
         }
 
         fun updateAppearance() {
-            if (lastEnabled == enabled) return
-            lastEnabled = enabled
-            host.setBlurExtent(if (enabled) ramp else 0)
-            controls?.background?.mutate()?.alpha = if (enabled) 190 else 255
+            val showBlur = enabled
+            if (lastEnabled == showBlur) return
+            lastEnabled = showBlur
+            host.setBlurExtent(if (showBlur) ramp else 0)
+            controls?.background?.mutate()?.alpha = if (showBlur) 190 else 255
             invalidate()
         }
 
@@ -185,17 +212,23 @@ class PlatformBlurPanel(private val host: AlbumBlurHost) : AlbumBlurHost.Attachm
             viewTreeObserver.addOnPreDrawListener(blur)
         }
 
-        override fun onDraw(canvas: Canvas) {
-            super.onDraw(canvas)
-            if (!enabled) return
+        override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+            super.onSizeChanged(w, h, oldw, oldh)
+            if (h == oldh || h <= 0) return
             val rgb = tint and 0x00ffffff
-            paint.shader = LinearGradient(0f, 0f, 0f, height.toFloat(),
+            paint.shader = LinearGradient(0f, 0f, 0f, h.toFloat(),
                 intArrayOf(rgb, rgb or 0x18000000, rgb or 0x80000000.toInt()),
                 floatArrayOf(0f, 0.4f, 1f), Shader.TileMode.CLAMP)
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            if (lastEnabled != true) return
             canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
         }
 
         override fun onDetachedFromWindow() {
+            appliedLayerId = -1
             viewTreeObserver.removeOnComputeInternalInsetsListener(touchRegion)
             viewTreeObserver.removeOnPreDrawListener(blur)
             viewRootImpl?.surfaceControl?.takeIf { it.isValid }?.let { surface ->
