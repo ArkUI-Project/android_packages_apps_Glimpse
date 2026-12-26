@@ -21,6 +21,13 @@
         <item name="materialSearchViewToolbarHeight">@dimen/m3e_searchview_appbarwithsearch_toolbar_height</item>
     </style>
 
+    <style name="Animation.Albums.Page" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/album_page_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/album_page_cover</item>
+        <item name="android:activityCloseEnterAnimation">@anim/album_page_reveal</item>
+        <item name="android:activityCloseExitAnimation">@anim/album_page_exit</item>
+    </style>
+
     <!-- Top app bar option -->
     <style name="Theme.Albums.TopAppBarOption">
         <item name="android:iconTint">?attr/colorOnSurface</item>

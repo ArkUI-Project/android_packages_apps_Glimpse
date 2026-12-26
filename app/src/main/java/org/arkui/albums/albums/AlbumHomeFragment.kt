@@ -13,6 +13,7 @@ import android.app.Activity
 import android.app.SharedElementCallback
 import android.content.ClipData
 import android.content.Intent
+import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.net.Uri
@@ -65,14 +66,22 @@ import com.bumptech.glide.Glide
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.arkui.albums.R
 import org.arkui.albums.SettingsActivity
 import org.arkui.albums.ViewActivity
+import org.arkui.albums.ai.AlbumIntelligence
+import org.arkui.albums.ai.AlbumPerson
+import org.arkui.albums.ai.AlbumQuality
+import org.arkui.albums.ai.AlbumScene
+import org.arkui.albums.ai.aiVersion
 import org.arkui.albums.models.AlbumType
 import org.arkui.albums.models.MediaType
 import java.text.DateFormat
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Date
 import java.util.concurrent.TimeUnit
 import org.json.JSONArray
@@ -80,6 +89,7 @@ import org.json.JSONArray
 class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
     private val library by viewModels<AlbumLibrary>()
     private lateinit var grid: RecyclerView
+    private lateinit var intelligence: AlbumIntelligence
     private lateinit var adapter: AlbumGridAdapter
     private lateinit var searchAdapter: AlbumGridAdapter
     private lateinit var toolbar: MaterialToolbar
@@ -95,6 +105,7 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
     private var busy = false
     private var shownMedia = emptyList<AlbumMedia>()
     private var searchMedia = emptyList<AlbumMedia>()
+    private var shownPerson: AlbumPerson? = null
     private var windowInsets: WindowInsetsCompat? = null
     private var pendingWrite: String? = null
     private var pendingUris = emptyList<String>()
@@ -110,6 +121,11 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
     private var sharedReturnImage: View? = null
     private var reenterListener: TransitionListenerAdapter? = null
     private var reenterTransitions = emptyList<Transition>()
+    private val reenterTimeout = Runnable { finishGridReturn() }
+    private var renderedPage: BrowserPage? = null
+
+    private data class BrowserPage(val tab: Int, val detail: String?)
+    private val currentPage get() = BrowserPage(library.tab, library.memoryId ?: library.personId)
     private val isCollectionPage get() = arguments?.containsKey(AlbumCollectionActivity.EXTRA_COLLECTION) == true
     private val hasCollectionCover get() = arguments?.getString(AlbumCollectionActivity.EXTRA_COVER) != null
     private val isSearchOpen get() = searchView.currentTransitionState != SearchView.TransitionState.HIDDEN
@@ -194,6 +210,7 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
         search = searchView.editText
         search.imeOptions = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI
 
+        intelligence = AlbumIntelligence.of(view.context)
         adapter = AlbumGridAdapter(::onPhoto, ::toggleSelection, ::openAlbum, ::albumMenu, ::openAction)
         searchAdapter = AlbumGridAdapter(::onPhoto, ::toggleSelection, { album, cover ->
             rememberSearch()
@@ -258,10 +275,14 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
             val tab = when (it.itemId) {
                 R.id.albumNavAlbums -> 1
                 R.id.albumNavLibrary -> 2
+                R.id.albumNavMemories -> MEMORIES_TAB
                 else -> 0
             }
+            if (tab == library.tab && currentPage.detail == null) return@setOnItemSelectedListener true
             library.tab = tab
             library.collection = null
+            library.memoryId = null
+            library.personId = null
             clearSelection()
             search.setText("")
             grid.scrollToPosition(0)
@@ -274,6 +295,8 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
                 R.id.albumSearch -> searchView.show()
                 R.id.albumSettings -> settingsMenu()
                 R.id.albumSort -> sortMenu()
+                R.id.albumFilter -> filterMenu()
+                R.id.albumRenamePerson -> shownPerson?.let(::renamePerson)
                 R.id.albumCreate -> createAlbum()
                 R.id.albumSelect -> { selecting = true; render() }
                 R.id.albumSelectAll -> {
@@ -317,6 +340,20 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { library.snapshot.collect { render() } }
+                if (!isCollectionPage) launch {
+                    library.snapshot.collectLatest { snapshot ->
+                        if (!snapshot.loading && !snapshot.failed && hasAccess()) {
+                            val visible = withContext(Dispatchers.Default) {
+                                library.visibleMedia(snapshot.media, "", null)
+                            }
+                            intelligence.update(visible)
+                        }
+                    }
+                }
+                launch { intelligence.revisions.collect {
+                    if (isSearchOpen || library.tab != 0 || library.timelineFilter.usesQuality) render()
+                } }
+                launch { intelligence.indexing.collect { if (isSearchOpen) render() } }
                 launch {
                     library.operation.collect {
                         when (it) {
@@ -369,7 +406,8 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
         val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime())
         root.findViewById<View>(R.id.albumHeader).setPadding(bars.left, bars.top, bars.right, 0)
         navigation.setPadding(bars.left, 0, bars.right, bars.bottom)
-        val showNavigation = !isCollectionPage && keyboard.bottom == 0 && !selecting && !isSearchOpen
+        val showNavigation = !isCollectionPage && library.memoryId == null && library.personId == null && keyboard.bottom == 0 &&
+            !selecting && !isSearchOpen
         val navigationInset = if (showNavigation)
             maxOf(navigationHost.contentBottomInset, root.dp(80) + bars.bottom) else bars.bottom
         grid.setPadding(bars.left, 0, bars.right,
@@ -413,6 +451,9 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
     }
 
     override fun onDestroyView() {
+        renderedPage = null
+        AlbumTransitions.resetContent(grid)
+        view?.findViewById<View>(R.id.albumEmpty)?.let(AlbumTransitions::resetContent)
         clearReenterListener()
         returningToGrid = false
         sharedReturnImage = null
@@ -454,7 +495,8 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
         val wide = resources.configuration.screenWidthDp >= 600
         navigation.itemIconGravity = if (wide) NavigationBarView.ITEM_ICON_GRAVITY_START
             else NavigationBarView.ITEM_ICON_GRAVITY_TOP
-        val folders = library.collection == null && library.tab != 0 || library.collection == HIDDEN
+        val folders = library.collection == HIDDEN || (library.collection == null &&
+            (library.tab == 1 || (library.tab == 2 && library.personId == null)))
         val spans = if (folders) { if (wide) 4 else 2 } else {
             if (wide) library.columns * 2 else library.columns
         }
@@ -486,6 +528,8 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
         val matches: List<AlbumMedia>,
         val albumMatches: Int,
         val count: Int,
+        val memory: AlbumMemory?,
+        val person: AlbumPerson?,
     )
 
     private fun render() {
@@ -493,32 +537,45 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
         if (returningToGrid) return
         if (!::adapter.isInitialized) return
         val snapshot = library.snapshot.value
+        val renderContext = root.context
         busy = pendingWrite != null || mediaRequestActive || library.operation.value == AlbumOperation.RUNNING
         val collection = library.collection
         val folders = collection == HIDDEN || (collection == null && library.tab == 1)
-        val hub = collection == null && library.tab == 2
+        val personId = library.personId.takeIf { collection == null && library.tab == 2 }
+        val hub = collection == null && library.tab == 2 && personId == null
+        val memoriesTab = collection == null && library.tab == MEMORIES_TAB
+        val memoryId = library.memoryId
+        val page = currentPage
+        val filter = if (collection == null && library.tab == 0) library.timelineFilter
+            else AlbumTimelineFilter.ALL
         val searching = isSearchOpen
         selecting = selecting || library.selection.isNotEmpty()
-        backCallback.isEnabled = searching || selecting || collection != null || library.search.isNotEmpty()
-        navigationHost.isVisible = !isCollectionPage && !selecting && !searching &&
+        backCallback.isEnabled = searching || selecting || collection != null || memoryId != null || personId != null ||
+            library.search.isNotEmpty()
+        navigationHost.isVisible = !isCollectionPage && memoryId == null && personId == null && !selecting && !searching &&
             ViewCompat.getRootWindowInsets(root)?.isVisible(WindowInsetsCompat.Type.ime()) != true
         updateContentInsets()
         toolbar.navigationIcon = if (selecting) ContextCompat.getDrawable(requireContext(), R.drawable.ic_close)
-            else if (collection != null) ContextCompat.getDrawable(requireContext(), R.drawable.ic_back) else null
+            else if (collection != null || memoryId != null || personId != null) ContextCompat.getDrawable(requireContext(), R.drawable.ic_back) else null
         toolbar.navigationContentDescription = getString(if (selecting) R.string.albums_close else R.string.albums_back)
         val pageTitle = if (selecting) getString(R.string.albums_selected, library.selection.size) else when (collection) {
             AlbumLibrary.FAVORITES -> getString(R.string.albums_favorites)
             AlbumLibrary.TRASH -> getString(R.string.albums_trash)
             AlbumLibrary.VIDEOS -> getString(R.string.albums_videos)
             HIDDEN -> getString(R.string.albums_hidden)
-            null -> getString(intArrayOf(R.string.albums_photos, R.string.albums_albums, R.string.albums_library)[library.tab])
+            null -> getString(when (library.tab) {
+                MEMORIES_TAB -> R.string.albums_memories
+                1 -> R.string.albums_albums
+                2 -> R.string.albums_library
+                else -> R.string.albums_photos
+            })
             else -> arguments?.getString(AlbumCollectionActivity.EXTRA_TITLE)
                 ?: getString(R.string.albums_albums)
         }
         toolbar.title = if (hasCollectionCover && !selecting) "" else pageTitle
         if (hasCollectionCover) root.findViewById<TextView>(R.id.albumCoverTitle).text = pageTitle
         root.findViewById<View>(R.id.albumProgress).isVisible = snapshot.loading || busy
-        updateMenu(folders || hub)
+        updateMenu(folders || hub || (memoriesTab && memoryId == null))
         updateGridLayout()
         renderJob?.cancel()
         val access = hasAccess()
@@ -537,18 +594,74 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
                 val albums = if (available && (folders || hub || findMatches)) {
                     library.albums(snapshot.media)
                 } else emptyList()
-                val photos = if (available && !folders && !hub) {
-                    library.visibleMedia(snapshot.media, mainQuery, collection)
+                val visible = if (available && (memoriesTab || hub || findMatches || personId != null))
+                    library.visibleMedia(snapshot.media, "", null) else emptyList()
+                val tags = if (available && (memoriesTab || hub)) intelligence.tags() else emptyMap()
+                val people = if (available && (memoriesTab || hub || findMatches || personId != null))
+                    intelligence.people(visible) else emptyList()
+                val person = people.firstOrNull { it.id == personId }
+                val peopleMemories = if (memoriesTab) {
+                    val zone = ZoneId.systemDefault()
+                    people.flatMap { group ->
+                        AlbumMemories.withPerson(group.id, group.name ?: renderContext.getString(R.string.albums_ai_person_generic),
+                            group.items, zone)
+                    }.sortedByDescending { it.date }.take(8)
                 } else emptyList()
+                val memoryGroups = if (available && memoriesTab)
+                    AlbumMemories.from(visible, LocalDate.now(), ZoneId.systemDefault(), tags)
+                    else AlbumMemories(emptyList(), emptyList(), emptyList())
+                val memory = memoryId?.let { id ->
+                    (memoryGroups.recent + memoryGroups.trips + memoryGroups.scenes + peopleMemories).firstOrNull { it.id == id }
+                }
+                val photos = when {
+                    !available || folders || hub -> emptyList()
+                    memoriesTab -> memory?.items.orEmpty()
+                    personId != null -> person?.items.orEmpty()
+                    else -> filterPhotos(library.visibleMedia(snapshot.media, mainQuery, collection), filter)
+                }
                 val mainRows = if (!available) emptyList() else when {
                     folders -> albums.filter {
                         (if (collection == HIDDEN) it.hidden else !it.hidden) && it.name.contains(mainQuery, true)
                     }.map { AlbumRow.Folder(it) }
-                    hub -> hubRows(snapshot.media, albums)
-                    else -> mediaRows(photos, selected, collection == AlbumLibrary.TRASH)
+                    hub -> hubRows(snapshot.media, albums) + peopleRows(renderContext, people) +
+                        sceneRows(renderContext, visible, tags)
+                    memoriesTab && memoryId == null -> buildList {
+                        if (memoryGroups.recent.isNotEmpty()) {
+                            add(AlbumRow.Memories("recent", memoryGroups.recent, hero = true))
+                        }
+                        val recentCards = memoryGroups.recent.drop(1).take(2)
+                        if (recentCards.isNotEmpty()) {
+                            add(AlbumRow.Heading(getString(R.string.albums_recent_memories), "recent-title"))
+                            recentCards.mapTo(this) {
+                                AlbumRow.Action(it.title(renderContext), renderContext.getString(R.string.albums_open_memory),
+                                    R.drawable.ic_album_memories, it.id, it.cover.uri)
+                            }
+                        }
+                        if (memoryGroups.scenes.isNotEmpty()) {
+                            add(AlbumRow.Heading(getString(R.string.albums_ai_scenes), "scene-title"))
+                            add(AlbumRow.Memories("scenes", memoryGroups.scenes))
+                        }
+                        if (peopleMemories.isNotEmpty()) {
+                            add(AlbumRow.Heading(getString(R.string.albums_ai_people), "people-memory-title"))
+                            add(AlbumRow.Memories("people", peopleMemories))
+                        }
+                        if (memoryGroups.trips.isNotEmpty()) {
+                            add(AlbumRow.Heading(getString(R.string.albums_trips), "trips-title"))
+                            add(AlbumRow.Memories("trips", memoryGroups.trips))
+                        }
+                    }
+                    else -> mediaRows(photos, selected, collection == AlbumLibrary.TRASH,
+                        groupByDate = filter != AlbumTimelineFilter.PICKS)
                 }
-                val matchedMedia = if (!findMatches) emptyList()
-                    else library.visibleMedia(snapshot.media, query, collectionKey = null)
+                val matchedMedia = if (!findMatches) emptyList() else {
+                    val ordinary = library.visibleMedia(snapshot.media, query, collectionKey = null)
+                    val indexed = intelligence.matches(query)
+                    val ordinaryItems = ordinary.mapTo(hashSetOf()) { it.uri }
+                    val byName = people.filter { it.name?.contains(query, ignoreCase = true) == true }
+                        .flatMapTo(hashSetOf()) { group -> group.items.map { it.uri } }
+                    ordinary + visible.filter { !it.video && it.uri !in ordinaryItems &&
+                        (indexed[it.uri.toString()] == it.aiVersion || it.uri in byName) }
+                }
                 val matchedAlbums = if (!findMatches) emptyList()
                     else albums.filter { !it.hidden && it.name.contains(query, true) }
                 val resultRows = buildList<AlbumRow> {
@@ -563,10 +676,11 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
                 }
                 val count = when {
                     hub -> albums.sumOf { it.media.size }
+                    memoriesTab && memoryId == null -> memoryGroups.recent.size + memoryGroups.trips.size + memoryGroups.scenes.size + peopleMemories.size
                     folders -> mainRows.size
                     else -> photos.size
                 }
-                GridContent(mainRows, photos, resultRows, matchedMedia, matchedAlbums.size, count)
+                GridContent(mainRows, photos, resultRows, matchedMedia, matchedAlbums.size, count, memory, person)
             }
             if (view !== root) return@launch
             val rows = content.rows
@@ -578,8 +692,22 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
                 render()
                 return@launch
             }
-            adapter.submitList(rows)
+            adapter.submitList(rows) {
+                if (view === root && page == currentPage && !returningToGrid) {
+                    val previous = renderedPage
+                    renderedPage = page
+                    if (previous != null && previous != page) {
+                        animateBrowserPage(root, previous, page, rows.isEmpty())
+                    }
+                }
+            }
             searchAdapter.submitList(searchRows)
+            shownPerson = content.person
+            toolbar.menu.findItem(R.id.albumRenamePerson).isVisible = !selecting && shownPerson != null
+            if (!selecting) {
+                content.memory?.let { toolbar.title = it.title(requireContext()) }
+                shownPerson?.let { toolbar.title = it.name ?: getString(R.string.albums_ai_person_generic) }
+            }
             toolbar.subtitle = if (selecting) null else resources.getQuantityString(
                 R.plurals.albums_items, content.count, content.count)
             if (hasCollectionCover && !selecting) {
@@ -590,7 +718,10 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
             root.findViewById<View>(R.id.albumSearchResults).isVisible = query.isNotBlank()
             root.findViewById<TextView>(R.id.albumSearchSummary).apply {
                 isVisible = query.isNotBlank()
-                text = getString(R.string.albums_search_results, searchMedia.size, content.albumMatches)
+                val resultCount = getString(R.string.albums_search_results, searchMedia.size, content.albumMatches)
+                text = if (intelligence.indexing.value) {
+                    "$resultCount\n${getString(R.string.albums_ai_indexing)}"
+                } else resultCount
             }
             root.findViewById<TextView>(R.id.albumSearchEmpty).apply {
                 isVisible = query.isNotBlank() && searchRows.isEmpty() && !snapshot.loading
@@ -602,7 +733,8 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
             root.findViewById<TextView>(R.id.albumEmptyTitle).setText(when {
                 !access -> R.string.albums_permission_title
                 snapshot.failed -> R.string.albums_error_title
-                mainQuery.isNotBlank() -> R.string.albums_no_results
+                mainQuery.isNotBlank() || filter != AlbumTimelineFilter.ALL -> R.string.albums_no_results
+                memoriesTab -> R.string.albums_memories
                 else -> R.string.albums_empty_title
             })
             root.findViewById<TextView>(R.id.albumEmptyMessage).setText(when {
@@ -610,6 +742,8 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
                 snapshot.failed -> R.string.albums_error_message
                 collection == AlbumLibrary.TRASH -> R.string.albums_trash_message
                 mainQuery.isNotBlank() -> R.string.albums_no_results_message
+                filter != AlbumTimelineFilter.ALL -> R.string.albums_filter_empty
+                memoriesTab -> R.string.albums_memories_empty
                 else -> R.string.albums_empty_message
             })
             root.findViewById<MaterialButton>(R.id.albumEmptyAction).apply {
@@ -630,8 +764,24 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
         }
     }
 
-    private fun mediaRows(media: List<AlbumMedia>, selected: Set<Uri>, trash: Boolean): List<AlbumRow> {
-        val formatter = if (library.groupByDate && library.sort < 2) {
+    private fun animateBrowserPage(root: View, previous: BrowserPage, page: BrowserPage, empty: Boolean) {
+        val emptyState = root.findViewById<View>(R.id.albumEmpty)
+        val target = if (empty) emptyState else grid
+        AlbumTransitions.resetContent(if (empty) grid else emptyState)
+        val distance = root.dp(18).toFloat()
+        if (previous.tab == page.tab) {
+            AlbumTransitions.animateContent(target, 0f, if (page.detail == null) -distance else distance)
+            return
+        }
+        val order = listOf(0, MEMORIES_TAB, 1, 2)
+        val forward = order.indexOf(page.tab) > order.indexOf(previous.tab)
+        val rtl = root.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        AlbumTransitions.animateContent(target, if (forward != rtl) distance else -distance, 0f)
+    }
+
+    private fun mediaRows(media: List<AlbumMedia>, selected: Set<Uri>, trash: Boolean,
+        groupByDate: Boolean = true): List<AlbumRow> {
+        val formatter = if (groupByDate && library.groupByDate && library.sort < 2) {
             DateFormat.getDateInstance(DateFormat.FULL)
         } else null
         val zone = formatter?.timeZone
@@ -675,13 +825,97 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
         )
     }
 
+    private fun sceneRows(context: Context, visible: List<AlbumMedia>, tags: Map<String, Pair<String, List<AlbumScene>>>):
+        List<AlbumRow> = buildList {
+        val grouped = visible.flatMap { media ->
+            tags[media.uri.toString()]?.takeIf { it.first == media.aiVersion }?.second.orEmpty()
+                .map { it to media }
+        }.groupBy({ it.first }, { it.second })
+        if (grouped.isNotEmpty()) add(AlbumRow.Heading(getString(R.string.albums_ai_scenes), "scene-categories"))
+        grouped.entries.sortedByDescending { it.value.size }.forEach { (scene, media) ->
+            add(AlbumRow.Action(scene.title(context),
+                resources.getQuantityString(R.plurals.albums_items, media.size, media.size),
+                R.drawable.ic_album_memories, "scene-search:${scene.name}", media.first().uri))
+        }
+    }
+
+    private fun peopleRows(context: Context, people: List<AlbumPerson>): List<AlbumRow> = buildList {
+        if (people.isNotEmpty()) add(AlbumRow.Heading(context.getString(R.string.albums_ai_people), "people"))
+        people.forEachIndexed { index, person ->
+            add(AlbumRow.Action(person.name ?: context.getString(R.string.albums_ai_person_number, index + 1),
+                resources.getQuantityString(R.plurals.albums_items, person.items.size, person.items.size),
+                R.drawable.ic_album_memories, "person:${person.id}", person.items.first().uri))
+        }
+    }
+
+    private fun renamePerson(person: AlbumPerson) {
+        val input = EditText(requireContext()).apply {
+            setText(person.name.orEmpty())
+            isSingleLine = true
+            hint = getString(R.string.albums_ai_person_generic)
+            filters = arrayOf(android.text.InputFilter.LengthFilter(60))
+        }
+        val dialog = MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.albums_ai_person_rename)
+            .setView(input).setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                viewLifecycleOwner.lifecycleScope.launch {
+                    intelligence.renamePerson(person.id, input.text.toString().trim())
+                }
+            }.create()
+        AlbumPrivacyGate.protectDialog(requireContext(), dialog)
+        dialog.show()
+    }
+
+    private fun filterPhotos(media: List<AlbumMedia>, filter: AlbumTimelineFilter): List<AlbumMedia> = when (filter) {
+        AlbumTimelineFilter.ALL -> media
+        AlbumTimelineFilter.PHOTOS -> media.filterNot { it.video }
+        AlbumTimelineFilter.VIDEOS -> media.filter { it.video }
+        AlbumTimelineFilter.FAVORITES -> media.filter { it.favorite }
+        AlbumTimelineFilter.PICKS -> AlbumMemories.picks(media)
+        AlbumTimelineFilter.DUPLICATES -> {
+            val matching = AlbumQuality.duplicates(media, intelligence.quality(media))
+            media.filter { it.uri.toString() in matching }
+        }
+        AlbumTimelineFilter.BLUR, AlbumTimelineFilter.DARK, AlbumTimelineFilter.BRIGHT -> {
+            val flag = when (filter) {
+                AlbumTimelineFilter.BLUR -> AlbumQuality.BLUR
+                AlbumTimelineFilter.DARK -> AlbumQuality.DARK
+                else -> AlbumQuality.BRIGHT
+            }
+            val quality = intelligence.quality(media)
+            media.filter { (quality[it.uri.toString()]?.flags ?: 0) and flag != 0 }
+        }
+    }
+
+    private fun filterMenu() {
+        val labels = intArrayOf(R.string.albums_all, R.string.albums_still_photos,
+            R.string.albums_videos, R.string.albums_favorites, R.string.albums_picks,
+            R.string.albums_ai_blur, R.string.albums_ai_dark, R.string.albums_ai_bright,
+            R.string.albums_ai_duplicates)
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.albums_filter)
+            .setSingleChoiceItems(labels.map { getString(it) }.toTypedArray(), library.timelineFilter.ordinal) {
+                dialog, position ->
+                library.timelineFilter = AlbumTimelineFilter.entries[position]
+                grid.scrollToPosition(0)
+                render()
+                dialog.dismiss()
+            }.setNegativeButton(android.R.string.cancel, null).create()
+        AlbumPrivacyGate.protectDialog(requireContext(), dialog)
+        dialog.show()
+    }
+
     private fun updateMenu(folders: Boolean) {
         val count = library.selection.size
         val selected = count > 0
         val trash = library.collection == AlbumLibrary.TRASH
         toolbar.menu.findItem(R.id.albumSearch).isVisible = !selecting
+        toolbar.menu.findItem(R.id.albumFilter).isVisible = !selecting &&
+            library.tab == 0 && library.collection == null
         toolbar.menu.findItem(R.id.albumSettings).isVisible = !selecting
-        toolbar.menu.findItem(R.id.albumSort).isVisible = !selecting && !(library.tab == 2 && library.collection == null)
+        toolbar.menu.findItem(R.id.albumSort).isVisible = !selecting &&
+            !(library.collection == null && (library.tab == 2 || library.tab == MEMORIES_TAB ||
+                (library.tab == 0 && library.timelineFilter == AlbumTimelineFilter.PICKS)))
         toolbar.menu.findItem(R.id.albumCreate).isVisible = !selecting && library.tab == 1 && library.collection != HIDDEN
         toolbar.menu.findItem(R.id.albumSelect).isVisible = !selecting && !folders
         toolbar.menu.findItem(R.id.albumSelectAll).isVisible = !folders
@@ -703,6 +937,8 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
             retainSearchOnClose = true
             library.tab = 0
             library.collection = null
+            library.memoryId = null
+            library.personId = null
             navigation.menu.findItem(R.id.albumNavPhotos).isChecked = true
             searchView.hide()
         }
@@ -727,7 +963,6 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
         sharedAdapter = if (fromSearch) searchAdapter else adapter
         sharedPhotoUri = media.uri
         sharedReturnImage = null
-        configureSharedPhotoMapping()
         if (fromSearch) rememberSearch()
         val collection = if (fromSearch) null else library.collection
         val type = when (collection) {
@@ -753,14 +988,32 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
                 collection == AlbumLibrary.VIDEOS
             val hiddenBuckets = if (hideAlbums) library.hiddenBucketIds(library.snapshot.value.media)
                 else emptySet()
+            val filteredType = when {
+                collection == AlbumLibrary.VIDEOS -> 2
+                !fromSearch && collection == null && library.tab == 0 &&
+                    library.timelineFilter == AlbumTimelineFilter.VIDEOS -> 2
+                !fromSearch && collection == null && library.tab == 0 &&
+                    library.timelineFilter == AlbumTimelineFilter.PHOTOS -> 1
+                else -> 0
+            }
             putExtras(AlbumReviewFilter.extras(if (fromSearch) searchMedia else shownMedia,
-                hiddenBuckets, library.search,
-                library.sort, if (collection == AlbumLibrary.VIDEOS) 2 else 0))
+                hiddenBuckets, library.search, library.sort, filteredType,
+                sessionRequired = fromSearch || library.memoryId != null || library.personId != null ||
+                    (collection == null && library.tab == 0 &&
+                        (library.timelineFilter in setOf(AlbumTimelineFilter.PICKS, AlbumTimelineFilter.FAVORITES) ||
+                            library.timelineFilter.usesQuality)),
+                selectedUri = media.uri))
         }
-        val options = if (media.video || sharedAdapter?.photoView(media.uri, checkNotNull(sharedGrid)) == null) null
-            else AlbumTransitions.photoOptions(requireActivity(), sharedView, media.uri)
-        if (!media.video && options != null) intent.putExtra(AlbumTransitions.EXTRA_SHARED_MEDIA, media.uri.toString())
-        startActivity(intent, options)
+        val canShare = !media.video && !intent.getBooleanExtra(AlbumPrivacyGate.EXTRA_PROTECTED, false) &&
+            sharedAdapter?.photoView(media.uri, checkNotNull(sharedGrid)) === sharedView
+        val options = if (canShare) AlbumTransitions.photoOptions(requireActivity(), sharedView, media.uri) else null
+        if (options != null) {
+            configureSharedPhotoMapping()
+            intent.putExtra(AlbumTransitions.EXTRA_SHARED_MEDIA, media.uri.toString())
+        } else {
+            requireActivity().setExitSharedElementCallback(null as SharedElementCallback?)
+        }
+        AlbumTransitions.openPage(requireActivity(), intent, options)
     }
 
     fun onViewerReenter(uri: Uri) {
@@ -788,10 +1041,12 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
         reenterTransitions.forEach { it.addListener(checkNotNull(reenterListener)) }
         requireActivity().supportPostponeEnterTransition()
         reenterPending = true
+        grid.postDelayed(reenterTimeout, 1_000L)
         if (targetAdapter.photoView(uri, target) == null) {
             (target.layoutManager as? GridLayoutManager)?.scrollToPositionWithOffset(position, target.paddingTop)
         }
         target.doOnPreDraw {
+            if (!reenterPending) return@doOnPreDraw
             sharedReturnImage = targetAdapter.prepareReturnPhoto(uri, target, preview)
             finishReenter()
             if (reenterTransitions.isEmpty()) finishGridReturn()
@@ -818,6 +1073,7 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
     }
 
     private fun clearReenterListener() {
+        grid.removeCallbacks(reenterTimeout)
         reenterListener?.let { listener -> reenterTransitions.forEach { it.removeListener(listener) } }
         reenterTransitions = emptyList()
         reenterListener = null
@@ -825,6 +1081,7 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
 
     private fun finishGridReturn() {
         clearReenterListener()
+        finishReenter()
         if (!returningToGrid) return
         returningToGrid = false
         sharedReturnImage = null
@@ -839,31 +1096,57 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
         if (busy) return
         val sourceGrid = if (searchView.isShowing) searchGrid else grid
         val sourceAdapter = if (searchView.isShowing) searchAdapter else adapter
-        requireActivity().setExitSharedElementCallback(object : SharedElementCallback() {
+        val intent = Intent(requireContext(), AlbumCollectionActivity::class.java)
+            .putExtra(AlbumCollectionActivity.EXTRA_COLLECTION, album.key)
+            .putExtra(AlbumPrivacyGate.EXTRA_PROTECTED, album.hidden)
+            .putExtra(AlbumCollectionActivity.EXTRA_TITLE, album.name)
+            .putExtra(AlbumCollectionActivity.EXTRA_COVER, album.cover?.uri?.toString())
+        val options = if (!album.hidden && album.cover != null) {
+            AlbumTransitions.albumOptions(requireActivity(), cover, album.key)
+        } else null
+        val callback = if (options != null) object : SharedElementCallback() {
             override fun onMapSharedElements(names: MutableList<String>, sharedElements: MutableMap<String, View>) {
                 val image = sourceAdapter.albumView(album.key, sourceGrid)
                 sharedElements.clear()
                 if (image == null) names.clear()
                 else names.firstOrNull()?.let { sharedElements[it] = image }
             }
-        })
-        val intent = Intent(requireContext(), AlbumCollectionActivity::class.java)
-            .putExtra(AlbumCollectionActivity.EXTRA_COLLECTION, album.key)
-            .putExtra(AlbumPrivacyGate.EXTRA_PROTECTED, album.hidden)
-            .putExtra(AlbumCollectionActivity.EXTRA_TITLE, album.name)
-            .putExtra(AlbumCollectionActivity.EXTRA_COVER, album.cover?.uri?.toString())
-        val options = if (album.cover != null) AlbumTransitions.albumOptions(requireActivity(), cover, album.key) else null
+        } else null
+        requireActivity().setExitSharedElementCallback(callback)
         intent.putExtra(AlbumCollectionActivity.EXTRA_SHARED_COVER, options != null)
-        startActivity(intent, options)
+        AlbumTransitions.openPage(requireActivity(), intent, options)
     }
 
     private fun openCollection(key: String) {
         if (busy) return
-        startActivity(Intent(requireContext(), AlbumCollectionActivity::class.java)
-            .putExtra(AlbumCollectionActivity.EXTRA_COLLECTION, key))
+        AlbumTransitions.openPage(
+            requireActivity(),
+            Intent(requireContext(), AlbumCollectionActivity::class.java)
+                .putExtra(AlbumCollectionActivity.EXTRA_COLLECTION, key),
+        )
     }
 
-    private fun openAction(action: String) = openCollection(action)
+    private fun openAction(action: String) {
+        if (action.startsWith("person:")) {
+            if (busy) return
+            library.personId = action.substringAfter(':')
+            grid.scrollToPosition(0)
+            render()
+        } else if (action.startsWith("scene-search:")) {
+            if (busy) return
+            val tag = AlbumScene.entries.find { it.name == action.substringAfter(':') } ?: return
+            searchView.show()
+            search.setText(tag.title(requireContext()))
+            search.setSelection(search.text.length)
+        } else if (library.tab == MEMORIES_TAB && library.collection == null && action.contains(':')) {
+            if (busy) return
+            library.memoryId = action
+            grid.scrollToPosition(0)
+            render()
+        } else {
+            openCollection(action)
+        }
+    }
 
     private fun goBack() {
         when {
@@ -871,6 +1154,14 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
             selecting -> clearSelection()
             library.search.isNotEmpty() -> search.setText("")
             isCollectionPage -> requireActivity().finishAfterTransition()
+            library.personId != null -> {
+                library.personId = null
+                grid.scrollToPosition(0)
+            }
+            library.memoryId != null -> {
+                library.memoryId = null
+                grid.scrollToPosition(0)
+            }
             else -> {
                 library.collection = null
             }
@@ -1143,16 +1434,25 @@ class AlbumHomeFragment : Fragment(R.layout.fragment_album_home) {
     }
 
     private fun settingsMenu() {
-        settingsRequest.launch(SettingsActivity.createIntent(requireContext()))
+        settingsRequest.launch(
+            SettingsActivity.createIntent(requireContext()),
+            AlbumTransitions.pageOptions(requireContext()),
+        )
     }
 
     private fun message(text: Int) {
         view?.let { Snackbar.make(it, text, Snackbar.LENGTH_LONG).setAnchorView(navigationHost).show() }
     }
 
-    private fun tabId(tab: Int) = intArrayOf(R.id.albumNavPhotos, R.id.albumNavAlbums, R.id.albumNavLibrary)[tab]
+    private fun tabId(tab: Int) = when (tab) {
+        1 -> R.id.albumNavAlbums
+        2 -> R.id.albumNavLibrary
+        MEMORIES_TAB -> R.id.albumNavMemories
+        else -> R.id.albumNavPhotos
+    }
 
     companion object {
+        private const val MEMORIES_TAB = 3
         private const val HIDDEN = "@hidden"
         private const val MAX_OPERATION_ITEMS = 200
     }

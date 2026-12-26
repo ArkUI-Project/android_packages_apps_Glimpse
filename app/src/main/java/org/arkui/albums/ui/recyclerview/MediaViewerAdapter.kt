@@ -7,11 +7,19 @@
 
 package org.arkui.albums.ui.recyclerview
 
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.ClipboardManager
+import android.os.PersistableBundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.annotation.OptIn
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
@@ -32,6 +40,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.arkui.albums.R
+import org.arkui.albums.ai.AlbumIntelligence
 import org.arkui.albums.albums.AlbumTransitions
 import org.arkui.albums.albums.AlbumPhotoViewport
 import org.arkui.albums.ext.isSameMediaItem
@@ -45,6 +54,7 @@ class MediaViewerAdapter(
     private val localPlayerViewModel: LocalPlayerViewModel,
     private val onNavigate: (forward: Boolean) -> Unit,
     private val sharedMediaUri: String? = null,
+    private val allowTextRecognition: Boolean = true,
     private val onImageReady: (View?, Uri) -> Unit = { _, _ -> },
 ) : ListAdapter<Media, MediaViewerAdapter.MediaViewHolder>(UniqueItemDiffCallback()) {
     private var recyclerView: RecyclerView? = null
@@ -180,6 +190,46 @@ class MediaViewerAdapter(
         }
 
         private var observersJob: Job? = null
+        private var textJob: Job? = null
+        private var textDialog: AlertDialog? = null
+
+        private fun showTextAt(x: Float, y: Float) {
+            val active = media ?: return
+            if (!allowTextRecognition || !isCurrentlyDisplayedView || !imageView.isVisible ||
+                active.mediaType != MediaType.IMAGE || active.isTrashed) return
+            val engine = AlbumIntelligence.of(itemView.context)
+            if (!engine.canReadText) return
+            val origin = itemView.findViewTreeLifecycleOwner() ?: return
+            textJob?.cancel()
+            textJob = origin.lifecycleScope.launch {
+                val lines = engine.readText(active.uri, active.dateModified.time, active.sizeBytes)
+                if (!isCurrentlyDisplayedView || !imageView.isAttachedToWindow || media != active) return@launch
+                val line = lines.filter { it.contains(x, y) }.minByOrNull { it.area } ?: return@launch
+                val context = itemView.context
+                val text = TextView(context).apply {
+                    text = line.text
+                    textSize = 18f
+                    setTextIsSelectable(true)
+                    val padding = (24 * resources.displayMetrics.density).toInt()
+                    setPadding(padding, padding / 2, padding, padding / 2)
+                }
+                textDialog?.dismiss()
+                textDialog = MaterialAlertDialogBuilder(context)
+                    .setTitle(R.string.albums_ai_photo_text)
+                    .setView(text)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(android.R.string.copy) { _, _ ->
+                        val clip = ClipData.newPlainText(context.getString(R.string.albums_ai_photo_text), line.text)
+                        if (android.os.Build.VERSION.SDK_INT >= 33) clip.description.extras = PersistableBundle().apply {
+                            putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+                        }
+                        context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip)
+                        if (android.os.Build.VERSION.SDK_INT < 33)
+                            Toast.makeText(context, R.string.albums_ai_text_copied, Toast.LENGTH_SHORT).show()
+                    }.show()
+            }
+        }
+
 
         init {
             imageView.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
@@ -187,6 +237,13 @@ class MediaViewerAdapter(
             }
             imageView.setOnClickListener {
                 localPlayerViewModel.toggleFullscreenMode()
+            }
+            imageView.onViewLongPressListener = com.github.panpf.zoomimage.view.zoom.OnViewLongPressListener { _, point ->
+                val size = imageView.zoomable.contentSizeState.value
+                if (size.width > 0 && size.height > 0) {
+                    val content = imageView.zoomable.touchPointToContentPointF(point)
+                    showTextAt(content.x / size.width, content.y / size.height)
+                }
             }
             playerView.setOnClickListener {
                 localPlayerViewModel.toggleFullscreenMode()
@@ -224,6 +281,10 @@ class MediaViewerAdapter(
         }
 
         fun bind(media: Media) {
+            if (this.media?.uri != media.uri) {
+                textJob?.cancel()
+                textDialog?.dismiss()
+            }
             this.media = media
             returningPhoto = false
             Glide.with(imageView).load(media.uri).dontTransform().listener(object : RequestListener<Drawable> {
@@ -257,6 +318,9 @@ class MediaViewerAdapter(
         }
 
         fun recycle() {
+            textJob?.cancel()
+            textDialog?.dismiss()
+            textDialog = null
             media = null
             returningPhoto = false
             Glide.with(imageView).clear(imageView)
@@ -283,6 +347,9 @@ class MediaViewerAdapter(
 
         @OptIn(androidx.media3.common.util.UnstableApi::class)
         fun onViewDetachedFromWindow() {
+            textJob?.cancel()
+            textDialog?.dismiss()
+            textDialog = null
             observersJob?.cancel()
             observersJob = null
 

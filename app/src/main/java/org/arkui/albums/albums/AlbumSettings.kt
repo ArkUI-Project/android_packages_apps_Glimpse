@@ -12,17 +12,21 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.CheckBoxPreference
 import androidx.preference.Preference
 import androidx.preference.SwitchPreferenceCompat
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.arkui.albums.R
 import org.arkui.albums.SettingsActivity
+import org.arkui.albums.ai.AlbumIntelligence
 
 object AlbumSettings {
     const val ROOT = "root"
@@ -35,6 +39,7 @@ object AlbumSettings {
         "sort" -> Sort()
         "playback" -> Playback()
         "permissions" -> Permissions()
+        "people" -> People()
         ABOUT -> About()
         LICENSES -> Licenses()
         else -> Root()
@@ -83,6 +88,7 @@ object AlbumSettings {
             row(R.string.albums_browsing, R.string.albums_browsing_summary, "browsing").setIcon(R.drawable.ic_albums)
             row(R.string.albums_playback_settings, R.string.albums_playback_summary, "playback").setIcon(R.drawable.ic_motion_play)
             row(R.string.albums_permissions, R.string.albums_permissions_summary, "permissions").setIcon(R.drawable.ic_image)
+            row(R.string.albums_ai_people, R.string.albums_ai_people_summary, "people").setIcon(R.drawable.ic_albums)
             row(R.string.albums_about, R.string.albums_about_summary, ABOUT).setIcon(R.drawable.ic_info)
         }
     }
@@ -91,7 +97,7 @@ object AlbumSettings {
         override val titleRes = R.string.albums_appearance
         override fun populate() {
             toggle("progressive_blur", R.string.albums_progressive_blur,
-                R.string.albums_progressive_blur_summary, true)
+                R.string.albums_progressive_blur_summary, false)
             preferenceScreen.addPreference(AlbumSliderPreference(preferenceManager.context).apply {
                 key = "columns"
                 setTitle(R.string.albums_grid_columns)
@@ -187,10 +193,72 @@ object AlbumSettings {
         }
     }
 
+    class People : Page() {
+        override val titleRes = R.string.albums_ai_people
+        private val intelligence by lazy { AlbumIntelligence.of(requireContext()) }
+        private val pickModel = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            uri ?: return@registerForActivityResult
+            lifecycleScope.launch {
+                try {
+                    intelligence.importPeopleModels(uri)
+                    refresh()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    if (isAdded) Toast.makeText(requireContext(), R.string.albums_ai_import_failed, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
+        override fun populate() {
+            row(R.string.albums_ai_import_people).apply {
+                key = "people_model"
+                setOnPreferenceClickListener {
+                    pickModel.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"))
+                    true
+                }
+            }
+            row(R.string.albums_ai_clear_people).apply {
+                key = "clear_people"
+                setOnPreferenceClickListener {
+                    MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.albums_ai_clear_people)
+                        .setMessage(R.string.albums_ai_clear_people_message)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(android.R.string.ok) { _, _ ->
+                            lifecycleScope.launch {
+                                try {
+                                    intelligence.clearPeople()
+                                } catch (cancelled: CancellationException) {
+                                    throw cancelled
+                                } catch (error: Exception) {
+                                    if (isAdded) Toast.makeText(requireContext(), R.string.albums_error_message,
+                                        Toast.LENGTH_LONG).show()
+                                } finally {
+                                    if (isAdded) refresh()
+                                }
+                            }
+                        }.show()
+                    true
+                }
+            }
+            refresh()
+        }
+
+        private fun refresh() {
+            findPreference<Preference>("clear_people")?.isVisible = intelligence.canGroupPeople
+            findPreference<Preference>("people_model")?.apply {
+                val ready = intelligence.canGroupPeople
+                isEnabled = !ready
+                setSummary(if (ready) R.string.albums_ai_people_ready else R.string.albums_ai_people_research)
+            }
+        }
+    }
+
     class About : Page() {
         override val titleRes = R.string.albums_about
         override fun populate() {
-            row(R.string.app_name, R.string.albums_about_message).isSelectable = false
+            row(R.string.ark_albums_name, R.string.albums_about_message).isSelectable = false
             row(R.string.albums_licenses, R.string.albums_licenses_summary, LICENSES)
         }
     }

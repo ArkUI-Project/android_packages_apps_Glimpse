@@ -30,6 +30,7 @@ import com.google.android.material.appbar.CollapsingToolbarLayout
 import com.google.android.material.appbar.MaterialToolbar
 import org.arkui.albums.albums.AlbumPreferenceAdapter
 import org.arkui.albums.albums.AlbumSettings
+import org.arkui.albums.albums.AlbumTransitions
 import org.arkui.albums.ext.setOffset
 import kotlin.reflect.safeCast
 
@@ -46,6 +47,7 @@ class SettingsActivity : AppCompatActivity(R.layout.activity_settings) {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AlbumTransitions.configurePageReturn(this)
 
         // Enable edge-to-edge
         enableEdgeToEdge()
@@ -77,7 +79,7 @@ class SettingsActivity : AppCompatActivity(R.layout.activity_settings) {
     }
 
     fun openPage(page: String) {
-        subpageRequest.launch(createIntent(this, page))
+        subpageRequest.launch(createIntent(this, page), AlbumTransitions.pageOptions(this))
     }
 
     override fun onOptionsItemSelected(item: MenuItem) = when (item.itemId) {

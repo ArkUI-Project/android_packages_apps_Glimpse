@@ -156,7 +156,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
-        <com.google.android.material.bottomnavigation.BottomNavigationView
+        <org.arkui.widget.ArkFloatingTabBar
             android:id="@+id/albumNavigation"
             style="@style/Widget.Material3Expressive.BottomNavigationView"
             android:layout_width="match_parent"

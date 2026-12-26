@@ -8,7 +8,9 @@
 
 package org.arkui.albums.albums
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
@@ -46,6 +48,8 @@ import java.util.Date
 internal sealed class AlbumRow(val key: String) {
     data class Heading(val label: String, val section: String) : AlbumRow("heading:$section")
     data class Photo(val media: AlbumMedia, val selected: Boolean) : AlbumRow("media:${media.uri}")
+    data class Memories(val section: String, val items: List<AlbumMemory>, val hero: Boolean = false) :
+        AlbumRow("memories:$section")
     data class Folder(val album: DeviceAlbum) : AlbumRow("album:${album.key}")
     data class Action(val title: String, val subtitle: String, val icon: Int, val action: String,
         val preview: Uri? = null) :
@@ -98,16 +102,17 @@ internal class AlbumGridAdapter(
         return holder.image.takeIf { holder.albumKey == key }
     }
 
-    fun isFullWidth(position: Int) = when (val row = currentList.getOrNull(position)) {
+    fun isFullWidth(position: Int) = when (currentList.getOrNull(position)) {
         is AlbumRow.Heading -> true
-        is AlbumRow.Action -> true
+        is AlbumRow.Action, is AlbumRow.Memories -> true
         else -> false
     }
 
-    override fun getItemViewType(position: Int) = when (getItem(position)) {
+    override fun getItemViewType(position: Int) = when (val row = getItem(position)) {
         is AlbumRow.Heading -> 0
         is AlbumRow.Photo -> 1
         is AlbumRow.Folder -> 2
+        is AlbumRow.Memories -> if (row.hero) 5 else 6
         is AlbumRow.Action -> if (getItem(position).key == "action:${AlbumLibrary.TRASH}") 4 else 3
     }
 
@@ -145,6 +150,9 @@ internal class AlbumGridAdapter(
                     setMargins(dp(8), dp(8), dp(8), dp(8))
                 }
             })
+            5, 6 -> MemoryHolder(AlbumMemoryCarousel(context, viewType == 5, onAction).apply {
+                layoutParams = RecyclerView.LayoutParams(-1, -2)
+            })
             else -> ActionHolder(MaterialCardView(context).apply {
                 radius = dp(28).toFloat()
                 cardElevation = 0f
@@ -162,6 +170,7 @@ internal class AlbumGridAdapter(
             is AlbumRow.Heading -> (holder as HeadingHolder).text.text = row.label
             is AlbumRow.Photo -> (holder as PhotoHolder).bind(row)
             is AlbumRow.Folder -> (holder as FolderHolder).bind(row.album)
+            is AlbumRow.Memories -> (holder as MemoryHolder).carousel.bind(row.items)
             is AlbumRow.Action -> (holder as ActionHolder).bind(row)
         }
     }
@@ -171,13 +180,15 @@ internal class AlbumGridAdapter(
             is PhotoHolder -> {
                 holder.mediaUri = null
                 holder.imageReady = false
-                Glide.with(holder.image).clear(holder.image)
+                clearAlbumImage(holder.image)
             }
-            is FolderHolder -> Glide.with(holder.image).clear(holder.image)
-            is ActionHolder -> Glide.with(holder.image).clear(holder.image)
+            is FolderHolder -> clearAlbumImage(holder.image)
+            is ActionHolder -> clearAlbumImage(holder.image)
         }
         super.onViewRecycled(holder)
     }
+
+    private class MemoryHolder(val carousel: AlbumMemoryCarousel) : RecyclerView.ViewHolder(carousel)
 
     private class HeadingHolder(val text: TextView) : RecyclerView.ViewHolder(text)
 
@@ -405,3 +416,17 @@ internal class AlbumGridAdapter(
 
 internal fun View.dp(value: Int) = (value * resources.displayMetrics.density + 0.5f).toInt()
 internal fun View.color(attribute: Int) = MaterialColors.getColor(this, attribute)
+
+// RecyclerView recycles its children while the activity is being torn down;
+// Glide.with(view) throws IllegalArgumentException for a destroyed activity.
+internal fun clearAlbumImage(image: ImageView) {
+    var context: Context? = image.context
+    while (context != null) {
+        if (context is Activity) {
+            if (context.isDestroyed) return
+            break
+        }
+        context = (context as? ContextWrapper)?.baseContext
+    }
+    Glide.with(image).clear(image)
+}

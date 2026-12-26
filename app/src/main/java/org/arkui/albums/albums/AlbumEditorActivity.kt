@@ -207,6 +207,7 @@ class AlbumEditorActivity : AppCompatActivity(R.layout.activity_album_editor) {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AlbumTransitions.configurePageReturn(this)
         if (intent.getBooleanExtra(AlbumPrivacyGate.EXTRA_PROTECTED, false)) {
             AlbumPrivacyGate(this)
         }

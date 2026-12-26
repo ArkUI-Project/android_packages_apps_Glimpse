@@ -13,7 +13,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.doOnPreDraw
 import org.arkui.albums.R
 
-/** Collections use the same system Activity navigation as settings and the editor. */
 class AlbumCollectionActivity : AppCompatActivity(R.layout.activity_album_collection) {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,6 +28,8 @@ class AlbumCollectionActivity : AppCompatActivity(R.layout.activity_album_collec
         if (shared) {
             AlbumTransitions.configureSharedElements(this)
             if (savedInstanceState == null) supportPostponeEnterTransition()
+        } else {
+            AlbumTransitions.configurePageReturn(this)
         }
         if (savedInstanceState == null) {
             val page = AlbumHomeFragment().apply {

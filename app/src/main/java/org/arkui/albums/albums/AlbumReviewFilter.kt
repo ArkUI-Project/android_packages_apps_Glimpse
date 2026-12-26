@@ -8,6 +8,8 @@ package org.arkui.albums.albums
 
 import android.content.Intent
 import android.os.Bundle
+import android.net.Uri
+import org.arkui.albums.ext.isSameMediaItem
 import org.arkui.albums.models.Media
 import org.arkui.albums.models.MediaType
 import java.text.SimpleDateFormat
@@ -21,8 +23,13 @@ class AlbumReviewFilter private constructor(
     private val query: String,
     private val sort: Int,
     private val type: Int,
+    private val sessionRequired: Boolean,
+    private val selectedUri: Uri?,
 ) {
     fun apply(media: List<Media>): List<Media> {
+        if (order == null && sessionRequired) {
+            return media.filter { it.uri.isSameMediaItem(selectedUri) }
+        }
         val dates = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT)
         val filtered = media.filter { item ->
             val id = item.uri.lastPathSegment
@@ -49,7 +56,8 @@ class AlbumReviewFilter private constructor(
         private val sessions = linkedMapOf<String, Map<String, Int>>()
 
         @Synchronized
-        internal fun extras(media: List<AlbumMedia>, hidden: Set<String>, query: String, sort: Int, type: Int): Bundle {
+        internal fun extras(media: List<AlbumMedia>, hidden: Set<String>, query: String, sort: Int,
+            type: Int, sessionRequired: Boolean, selectedUri: Uri): Bundle {
             val token = UUID.randomUUID().toString()
             val order = HashMap<String, Int>(media.size)
             media.forEachIndexed { index, item -> order[requireNotNull(item.uri.lastPathSegment)] = index }
@@ -61,6 +69,8 @@ class AlbumReviewFilter private constructor(
                 putString("$KEY.query", query)
                 putInt("$KEY.sort", sort)
                 putInt("$KEY.type", type)
+                putBoolean("$KEY.sessionRequired", sessionRequired)
+                putString("$KEY.selectedUri", selectedUri.toString())
             }
         }
 
@@ -70,7 +80,9 @@ class AlbumReviewFilter private constructor(
             return AlbumReviewFilter(sessions[token],
                 intent.getStringArrayListExtra("$KEY.hidden").orEmpty().toSet(),
                 intent.getStringExtra("$KEY.query").orEmpty(),
-                intent.getIntExtra("$KEY.sort", 0), intent.getIntExtra("$KEY.type", 0))
+                intent.getIntExtra("$KEY.sort", 0), intent.getIntExtra("$KEY.type", 0),
+                intent.getBooleanExtra("$KEY.sessionRequired", false),
+                intent.getStringExtra("$KEY.selectedUri")?.let(Uri::parse))
         }
 
         @Synchronized

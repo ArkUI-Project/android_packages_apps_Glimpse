@@ -129,6 +129,7 @@ class ViewActivity : AppCompatActivity(R.layout.activity_view) {
                 }
             },
             sharedMediaUri = sharedMediaUri,
+            allowTextRecognition = !intent.getBooleanExtra(AlbumPrivacyGate.EXTRA_PROTECTED, false),
             onImageReady = { _, uri ->
                 if (uri.isSameMediaItem(sharedMediaUri?.let(Uri::parse))) {
                     initialImageReady = true
@@ -216,7 +217,7 @@ class ViewActivity : AppCompatActivity(R.layout.activity_view) {
             .takeIf { !requiresAuthentication || AlbumPrivacySession.unlocked }
         if (sharedMediaUri != null) {
             AlbumTransitions.configureSharedElements(this)
-            window.sharedElementEnterTransition?.addListener(object : TransitionListenerAdapter() {
+            val completionListener = object : TransitionListenerAdapter() {
                 override fun onTransitionEnd(transition: Transition) {
                     entryTransitionComplete = true
                     releaseLaunchPreview()
@@ -226,7 +227,9 @@ class ViewActivity : AppCompatActivity(R.layout.activity_view) {
                     entryTransitionComplete = true
                     releaseLaunchPreview()
                 }
-            })
+            }
+            window.sharedElementEnterTransition?.addListener(completionListener)
+            window.enterTransition?.addListener(completionListener)
             if (savedInstanceState == null) {
                 val name = AlbumTransitions.mediaName(Uri.parse(checkNotNull(sharedMediaUri)))
                 launchImage.setImageDrawable(AlbumTransitions.takePreview(name))
@@ -253,6 +256,9 @@ class ViewActivity : AppCompatActivity(R.layout.activity_view) {
                 }
             })
         } else {
+            if (intent.getBooleanExtra(AlbumTransitions.EXTRA_INTERNAL_PAGE, false)) {
+                AlbumTransitions.configurePageReturn(this)
+            }
             sharedTransitionStarted = true
             entryTransitionComplete = true
         }

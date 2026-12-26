@@ -45,6 +45,7 @@ internal data class AlbumMedia(
     val favorite: Boolean,
     val trashed: Boolean,
     val expires: Long,
+    val modified: Long = 0,
 ) {
     val video get() = mimeType.startsWith("video/")
     val albumKey = "$volume:$path"
@@ -101,6 +102,17 @@ class AlbumLibrary(application: Application, private val savedState: SavedStateH
     internal var groupByDate: Boolean
         get() = preferences.getBoolean("group_by_date", true)
         set(value) { preferences.edit().putBoolean("group_by_date", value).apply() }
+    internal var timelineFilter: AlbumTimelineFilter
+        get() = AlbumTimelineFilter.entries.getOrElse(savedState.get<Int>("timeline_filter") ?: 0) {
+            AlbumTimelineFilter.ALL
+        }
+        set(value) { savedState["timeline_filter"] = value.ordinal }
+    internal var memoryId: String?
+        get() = savedState["memory_id"]
+        set(value) { savedState["memory_id"] = value }
+    internal var personId: String?
+        get() = savedState["person_id"]
+        set(value) { savedState["person_id"] = value }
     internal val selection = mutableSetOf<Uri>()
 
     init {
@@ -189,6 +201,7 @@ class AlbumLibrary(application: Application, private val savedState: SavedStateH
                         favorite = it.getInt(11) != 0,
                         trashed = it.getInt(12) != 0,
                         expires = it.getLong(13) * 1000,
+                        modified = it.getLong(8) * 1000,
                     ))
                 }
             }
@@ -272,6 +285,7 @@ class AlbumLibrary(application: Application, private val savedState: SavedStateH
         val values = preferences.getStringSet(flag, emptySet()).orEmpty().toMutableSet()
         if (!values.add(key)) values.remove(key)
         preferences.edit().putStringSet(flag, values).apply()
+        if (flag == "hidden") refresh()
     }
 
     internal fun setCover(key: String, uri: Uri) {

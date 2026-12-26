@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The ArkUI Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="albums_memories">回忆</string>
+    <string name="albums_recent_memories">最近回忆</string>
+    <string name="albums_trips">旅程</string>
+    <string name="albums_on_this_day">往年今日</string>
+    <string name="albums_picks">精选</string>
+    <string name="albums_filter">筛选照片</string>
+    <string name="albums_still_photos">仅照片</string>
+    <string name="albums_filter_empty">没有符合此筛选条件的照片。</string>
+    <string name="albums_memories_empty">相册会根据可访问照片的日期整理回忆。</string>
+    <string name="albums_open_memory">打开回忆</string>
+    <string name="albums_memory_page">第 %1$d 条回忆，共 %2$d 条</string>
+
+    <string name="albums_ai_scenes">照片主题</string>
+    <string name="albums_ai_scene_date">%1$s · %2$s</string>
+    <string name="albums_ai_photo_text">照片中的文字</string>
+    <string name="albums_ai_text_copied">已复制文字</string>
+    <string name="albums_ai_indexing">正在本机分析照片…</string>
+    <string name="albums_ai_people">人物</string>
+    <string name="albums_ai_person_generic">人物</string>
+    <string name="albums_ai_person_number">人物 %1$d</string>
+    <string name="albums_ai_person_rename">设置人物名称</string>
+    <string name="albums_ai_blur">疑似糊图</string>
+    <string name="albums_ai_dark">欠曝</string>
+    <string name="albums_ai_bright">过曝</string>
+    <string name="albums_ai_duplicates">近似重复</string>
+    <string name="albums_ai_import_people">导入人物模型</string>
+    <string name="albums_ai_people_summary">在本机把相似人脸归入同一人物</string>
+    <string name="albums_ai_people_ready">已导入。返回相册后将开始分析照片。</string>
+    <string name="albums_ai_people_research">选择 InsightFace 的 buffalo_sc.zip 研究模型包。</string>
+    <string name="albums_ai_import_failed">导入失败，请选择官方 buffalo_sc.zip。</string>
+    <string name="albums_ai_clear_people">清除人物分组和模型</string>
+    <string name="albums_ai_clear_people_message">相册会清除人物分组及名称，删除已导入的研究模型，并停止人物聚类。原照片会保留。</string>
+</resources>

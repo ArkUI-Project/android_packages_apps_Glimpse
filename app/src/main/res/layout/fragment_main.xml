@@ -23,7 +23,7 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            tools:title="@string/app_name">
+            tools:title="@string/ark_albums_name">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/settingsMaterialButton"
@@ -49,7 +49,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/appBarLayout" />
 
-    <com.google.android.material.bottomnavigation.BottomNavigationView
+    <org.arkui.widget.ArkFloatingTabBar
         android:id="@+id/navigationBarView"
         android:layout_width="0dp"
         android:layout_height="wrap_content"

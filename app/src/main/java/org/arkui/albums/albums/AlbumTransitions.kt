@@ -12,14 +12,19 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.transition.Transition
 import android.transition.TransitionInflater
 import android.view.View
+import android.view.animation.AnimationUtils
 import android.widget.ImageView
+import androidx.core.app.ActivityOptionsCompat
+import org.arkui.albums.R
 import org.arkui.albums.ext.isSameMediaItem
 
 object AlbumTransitions {
+    const val EXTRA_INTERNAL_PAGE = "org.arkui.albums.internal_page"
     const val EXTRA_SHARED_MEDIA = "org.arkui.albums.shared_media"
     const val EXTRA_RETURN_MEDIA = "org.arkui.albums.return_media"
     private var pendingPreview: Pair<String, Drawable>? = null
@@ -27,9 +32,50 @@ object AlbumTransitions {
     fun mediaName(uri: Uri) = "album_media:$uri"
     fun albumName(key: String) = "album_cover:$key"
 
-    fun openPage(activity: Activity, intent: Intent) {
-        // Ordinary pages use the ROM's Activity open/close animations.
-        activity.startActivity(intent)
+    fun pageOptions(context: Context): ActivityOptionsCompat =
+        ActivityOptionsCompat.makeCustomAnimation(
+            context, R.anim.album_page_enter, R.anim.album_page_cover,
+        )
+
+    fun openPage(activity: Activity, intent: Intent, sharedOptions: Bundle? = null) {
+        intent.putExtra(EXTRA_INTERNAL_PAGE, true)
+        activity.startActivity(intent, sharedOptions ?: pageOptions(activity).toBundle())
+    }
+
+    fun configurePageReturn(activity: Activity) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            activity.overrideActivityTransition(
+                Activity.OVERRIDE_TRANSITION_CLOSE,
+                R.anim.album_page_reveal,
+                R.anim.album_page_exit,
+            )
+        } else {
+            activity.window.setWindowAnimations(R.style.Animation_Albums_Page)
+        }
+    }
+
+    fun animateContent(view: View, offsetX: Float, offsetY: Float) {
+        resetContent(view)
+        if (!ValueAnimator.areAnimatorsEnabled()) return
+        view.alpha = 0.7f
+        view.translationX = offsetX
+        view.translationY = offsetY
+        view.animate()
+            .alpha(1f)
+            .translationX(0f)
+            .translationY(0f)
+            .setInterpolator(AnimationUtils.loadInterpolator(
+                view.context, android.R.interpolator.fast_out_slow_in,
+            ))
+            .setDuration(ENTER_DURATION)
+            .start()
+    }
+
+    fun resetContent(view: View) {
+        view.animate().cancel()
+        view.alpha = 1f
+        view.translationX = 0f
+        view.translationY = 0f
     }
 
     fun photoOptions(activity: Activity, view: View, uri: Uri): Bundle? {
@@ -41,7 +87,9 @@ object AlbumTransitions {
     }
 
     private fun sharedOptions(activity: Activity, view: View, name: String): Bundle? {
-        if (!ValueAnimator.areAnimatorsEnabled() || !view.isLaidOut) return null
+        if (!ValueAnimator.areAnimatorsEnabled() || !view.isAttachedToWindow ||
+            !view.isLaidOut || !view.isShown
+        ) return null
         val drawable = (view as? ImageView)?.drawable ?: return null
         pendingPreview = name to (drawable.constantState?.newDrawable(activity.resources)?.mutate() ?: drawable)
         view.transitionName = name
@@ -91,7 +139,7 @@ object AlbumTransitions {
     private fun platformTransition(context: Context, resource: Int, duration: Long): Transition =
         TransitionInflater.from(context).inflateTransition(resource).setDuration(duration)
 
-    private const val ENTER_DURATION = 180L
-    private const val RETURN_DURATION = 160L
+    private const val ENTER_DURATION = 240L
+    private const val RETURN_DURATION = 200L
 
 }

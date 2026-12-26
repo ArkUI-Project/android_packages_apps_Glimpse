@@ -42,7 +42,7 @@ class PlatformBlurPanel(private val host: AlbumBlurHost) : AlbumBlurHost.Attachm
     private val density = host.resources.displayMetrics.density
     private val ramp = (88 * density).roundToInt()
     private val observer = host.viewTreeObserver
-    private val enabled get() = systemBlur && preferences.getBoolean("progressive_blur", true)
+    private val enabled get() = systemBlur && preferences.getBoolean("progressive_blur", false)
     private val blurListener = Consumer<Boolean> {
         systemBlur = it
         panel?.invalidate()

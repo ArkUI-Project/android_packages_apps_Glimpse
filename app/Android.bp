@@ -25,9 +25,9 @@ android_app {
     aaptflags: [
         // DO NOT EDIT THIS SECTION MANUALLY
         "--version-name",
-        "1.0",
+        "1.1",
         "--version-code",
-        "1",
+        "2",
     ],
 
     use_embedded_native_libs: true,
@@ -46,6 +46,8 @@ android_app {
     ],
 
     static_libs: [
+        "ArkUIWidgets",
+        "AlbumsOnnxRuntime",
         // DO NOT EDIT THIS SECTION MANUALLY
         "androidx.activity_activity",
         "androidx.appcompat_appcompat",

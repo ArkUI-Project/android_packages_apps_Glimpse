@@ -13,16 +13,16 @@
     <fragment
         android:id="@+id/mainFragment"
         android:name="org.arkui.albums.albums.AlbumHomeFragment"
-        android:label="@string/app_name"
+        android:label="@string/ark_albums_name"
         tools:layout="@layout/fragment_album_home">
 
         <action
             android:id="@+id/action_mainFragment_to_fragment_album"
             app:destination="@id/fragment_album"
-            app:enterAnim="@anim/nav_default_enter_anim"
-            app:exitAnim="@anim/nav_default_exit_anim"
-            app:popEnterAnim="@anim/nav_default_pop_enter_anim"
-            app:popExitAnim="@anim/nav_default_pop_exit_anim" />
+            app:enterAnim="@anim/album_page_enter"
+            app:exitAnim="@anim/album_page_cover"
+            app:popEnterAnim="@anim/album_page_reveal"
+            app:popExitAnim="@anim/album_page_exit" />
 
     </fragment>
 

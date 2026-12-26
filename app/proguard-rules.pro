@@ -44,3 +44,6 @@
 -keep class org.arkui.albums.albums.AlbumSliderPreference {
     public <init>(android.content.Context, android.util.AttributeSet);
 }
+
+# Native ONNX Runtime uses JNI to call these classes by their compiled names.
+-keep class ai.onnxruntime.** { *; }

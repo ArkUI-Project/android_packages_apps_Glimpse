@@ -1,0 +1,22 @@
+// SPDX-FileCopyrightText: 2026 The ArkUI Project
+// SPDX-License-Identifier: Apache-2.0
+
+package {
+    default_applicable_licenses: ["AlbumsOnnxRuntimeLicense"],
+}
+
+license {
+    name: "AlbumsOnnxRuntimeLicense",
+    license_kinds: ["SPDX-license-identifier-MIT", "legacy_notice"],
+    license_text: ["LICENSE", "ThirdPartyNotices.txt"],
+    visibility: [":__subpackages__"],
+}
+
+android_library_import {
+    name: "AlbumsOnnxRuntime",
+    aars: ["onnxruntime-android-1.23.2.aar"],
+    extract_jni: true,
+    sdk_version: "current",
+    min_sdk_version: "30",
+    visibility: ["//packages/apps/Albums/app"],
+}

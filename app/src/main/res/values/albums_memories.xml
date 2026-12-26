@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2026 The ArkUI Project
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="albums_memories">Memories</string>
+    <string name="albums_recent_memories">Recent memories</string>
+    <string name="albums_trips">Trips</string>
+    <string name="albums_on_this_day">On this day</string>
+    <string name="albums_picks">Photo highlights</string>
+    <string name="albums_filter">Filter photos</string>
+    <string name="albums_still_photos">Still photos</string>
+    <string name="albums_filter_empty">No photos fit this filter.</string>
+    <string name="albums_memories_empty">Memories are created from your available photos and their dates.</string>
+    <string name="albums_open_memory">Open memory</string>
+    <string name="albums_memory_page">Memory %1$d of %2$d</string>
+
+    <string name="albums_ai_scenes">Photo themes</string>
+    <string name="albums_ai_scene_date">%1$s · %2$s</string>
+    <string name="albums_ai_photo_text">Text in photo</string>
+    <string name="albums_ai_text_copied">Text copied</string>
+    <string name="albums_ai_indexing">Analyzing photos on this device…</string>
+    <string name="albums_ai_people">People</string>
+    <string name="albums_ai_person_generic">Person</string>
+    <string name="albums_ai_person_number">Person %1$d</string>
+    <string name="albums_ai_person_rename">Name person</string>
+    <string name="albums_ai_blur">Potentially blurry</string>
+    <string name="albums_ai_dark">Underexposed</string>
+    <string name="albums_ai_bright">Overexposed</string>
+    <string name="albums_ai_duplicates">Similar duplicates</string>
+    <string name="albums_ai_import_people">Import person models</string>
+    <string name="albums_ai_people_summary">Group similar faces on this device</string>
+    <string name="albums_ai_people_ready">Imported. Open Photos to index your library.</string>
+    <string name="albums_ai_people_research">Select the InsightFace buffalo_sc.zip research model pack.</string>
+    <string name="albums_ai_import_failed">Could not import the model. Select the official buffalo_sc.zip.</string>
+    <string name="albums_ai_clear_people">Clear person groups and models</string>
+    <string name="albums_ai_clear_people_message">The gallery will forget face groups and their names, remove the imported research models, and stop grouping people. Your photos stay in place.</string>
+</resources>
