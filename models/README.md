@@ -4,7 +4,7 @@
 
 ## PP-OCRv4 照片文字识别
 
-把以下三个文件，以及 Apache-2.0 的 `LICENSE` 和上游归属 `NOTICE` 放入源码树的 `vendor/arkui/album_ai_models/ocr/`。将本目录的 `Android.bp.template` 另存为同目录下的 `Android.bp`，并复制本目录的 `album-ai-ocr.mk`。K60 产品配置在这个 Make 文件存在时加入三项预置，产物路径为 `/product/etc/arkui/albums/models/`。
+以下三个文件已和 Apache-2.0 的 `LICENSE`、上游归属 `NOTICE`、`Android.bp`、`album-ai-ocr.mk` 一起放在本仓库的 `models/ocr/`。K60 产品配置包含 `packages/apps/Albums/models/ocr/album-ai-ocr.mk`，产物路径为 `/product/etc/arkui/albums/models/`。
 
 | 文件 | SHA-256 |
 |---|---|

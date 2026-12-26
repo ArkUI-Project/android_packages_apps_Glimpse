@@ -1,0 +1,38 @@
+// SPDX-FileCopyrightText: 2026 The ArkUI Project
+// SPDX-License-Identifier: Apache-2.0
+//
+// Ark相册 OCR prebuilt model bundle (committed under packages/apps/Albums/models/ocr).
+
+package {
+    default_applicable_licenses: ["arkui_albums_ocr_license"],
+}
+
+license {
+    name: "arkui_albums_ocr_license",
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["LICENSE", "NOTICE"],
+}
+
+prebuilt_etc {
+    name: "ArkuiAlbumsOcrDetector",
+    src: "ch_PP-OCRv4_det_infer.onnx",
+    product_specific: true,
+    relative_install_path: "arkui/albums/models",
+    filename_from_src: true,
+}
+
+prebuilt_etc {
+    name: "ArkuiAlbumsOcrRecognizer",
+    src: "ch_PP-OCRv4_rec_infer.onnx",
+    product_specific: true,
+    relative_install_path: "arkui/albums/models",
+    filename_from_src: true,
+}
+
+prebuilt_etc {
+    name: "ArkuiAlbumsOcrDictionary",
+    src: "ppocr_keys_v1.txt",
+    product_specific: true,
+    relative_install_path: "arkui/albums/models",
+    filename_from_src: true,
+}

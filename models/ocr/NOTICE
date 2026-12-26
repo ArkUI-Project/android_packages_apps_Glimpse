@@ -1,0 +1,7 @@
+PP-OCRv4 mobile weights and Chinese character dictionary
+Copyright PaddlePaddle Authors.
+ONNX conversion published by RapidOCR.
+Licensed under the Apache License, Version 2.0.
+
+Weights: https://huggingface.co/SWHL/RapidOCR/tree/1cfba2e90fc938db55889873735088de210cc173/PP-OCRv4
+Dictionary: https://github.com/PaddlePaddle/PaddleOCR/blob/v2.10.0/ppocr/utils/ppocr_keys_v1.txt
